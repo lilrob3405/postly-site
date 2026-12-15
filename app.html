@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Share brands you like on your own socials, add your own spin, label it #ad, and earn $0.15 for every verified post.">
+  <title>Postly — Get paid to share brands you like</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b; --surface: #131316; --surface-2: #1c1c21; --border: #27272a;
+      --text: #fafafa; --text-muted: #a1a1aa; --accent: #22c55e; --accent-dim: #16a34a;
+      --accent-glow: rgba(34, 197, 94, 0.15); --warn: #fbbf24; --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 440px; margin: 0 auto; padding: 0 16px; }
+    header {
+      position: -webkit-sticky; position: sticky; top: 0; z-index: 50;
+      background: rgba(9,9,11,0.88); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0; padding-top: calc(12px + env(safe-area-inset-top));
+    }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .logo { font-weight: 800; font-size: 22px; letter-spacing: -0.6px; color: var(--text); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    nav { display: flex; gap: 2px; }
+    nav button, nav a {
+      background: transparent; border: none; color: var(--text-muted); font: inherit;
+      font-weight: 600; font-size: 14px; padding: 0 11px; min-height: 44px; border-radius: 10px;
+      cursor: pointer; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    nav button:hover, nav a:hover { color: var(--text); }
+    nav button.active, nav a.active { color: var(--text); background: var(--surface); }
+    nav a.brandlink { color: var(--accent); }
+    :focus-visible { outline: 3px solid #86efac; outline-offset: 2px; border-radius: 10px; }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #000; padding: 10px 14px; border-radius: 10px; font-weight: 700; z-index: 100; }
+    .skip:focus { left: 8px; }
+    .hero { padding: 40px 0 24px; text-align: center; }
+    .hero h1 { font-size: 34px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin-bottom: 12px; }
+    .hero p { color: var(--text-muted); font-size: 16.5px; margin-bottom: 28px; max-width: 340px; margin-left: auto; margin-right: auto; }
+    .btn {
+      background: var(--accent); color: #000; border: none; padding: 15px 28px; min-height: 48px;
+      font: inherit; font-weight: 700; font-size: 16px; border-radius: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-dim); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface); }
+    .btn[aria-disabled="true"], .btn:disabled { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 8px 14px; min-height: 44px; font-size: 14px; border-radius: 10px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 28px 0; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 12px; text-align: center; }
+    .stat .num { font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .stat .label { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .muted { color: var(--text-muted); }
+    .balance-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; gap: 8px; }
+    .balance-amount { font-size: 42px; font-weight: 800; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+    .progress { height: 8px; background: var(--surface-2); border-radius: 4px; margin: 14px 0 10px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #4ade80); width: 0; border-radius: 4px; transition: width .5s; }
+    .feed-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-item .left { display: flex; flex-direction: column; gap: 2px; }
+    .feed-item .platform { font-weight: 600; font-size: 15px; }
+    .feed-item .time { font-size: 13px; color: var(--text-muted); }
+    .amount { font-weight: 700; color: var(--accent); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .apps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; list-style: none; }
+    .app-tile { background: var(--surface-2); border-radius: 14px; padding: 16px 12px; text-align: center; border: 1px solid var(--border); transition: border 0.15s; }
+    .app-tile.connected { border-color: var(--accent); background: var(--accent-glow); }
+    .app-tile .icon { font-size: 28px; margin-bottom: 8px; }
+    .tabs { display: flex; background: var(--surface); border-radius: 14px; padding: 4px; margin: 20px 0; gap: 2px; }
+    .tabs button { flex: 1; background: transparent; border: none; color: var(--text-muted); font: inherit; padding: 0 8px; min-height: 44px; font-weight: 600; font-size: 13.5px; border-radius: 11px; cursor: pointer; }
+    .tabs button.active, .tabs button[aria-selected="true"] { background: var(--surface-2); color: var(--text); }
+    .hidden, [hidden] { display: none !important; }
+    .referral-link { background: var(--surface-2); border: 1px dashed var(--border); border-radius: 14px; padding: 10px 10px 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: ui-monospace, monospace; font-size: 14px; }
+    .referral-link span { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
+    .copy-btn { background: var(--accent); color: #000; border: none; padding: 0 16px; min-height: 44px; font: inherit; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    footer { text-align: center; padding: 48px 0 calc(32px + env(safe-area-inset-bottom)); color: var(--text-muted); font-size: 13px; }
+    footer a { color: var(--text-muted); }
+    .toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--accent); color: #000; padding: 14px 22px; border-radius: 14px; font-weight: 600; opacity: 0; transition: opacity 0.25s; pointer-events: none; box-shadow: 0 8px 30px rgba(0,0,0,0.4); width: max-content; max-width: calc(100vw - 32px); text-align: center; z-index: 60; }
+    .toast.show { opacity: 1; }
+    .price-badge { display: inline-block; background: var(--accent-glow); color: var(--accent); font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .chip.ok { color: var(--accent); background: var(--accent-glow); border-color: rgba(34,197,94,.35); }
+    .note { font-size: 13px; color: var(--text-muted); border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; margin-top: 14px; }
+    .note b { color: var(--text); }
+    #dashboard { padding-top: 16px; }
+    .logo { white-space: nowrap; }
+    @media (max-width: 480px) { .logo .chip { display: none; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+    .container.wide { max-width: 760px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    label, .lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    input[type=text], input[type=number], textarea {
+      width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    input:focus, textarea:focus { outline: 3px solid #86efac; outline-offset: 1px; border-color: var(--accent); }
+    input[type=file] { width: 100%; font: inherit; font-size: 14px; color: var(--text-muted); background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    input[type=file]::file-selector-button { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; margin-right: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    .field { margin-bottom: 18px; }
+    .hint { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .err { font-size: 13px; color: var(--danger); font-weight: 600; margin-top: 6px; }
+    .opt { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; min-height: 48px; cursor: pointer; font-weight: 600; font-size: 14.5px; margin-bottom: 0; }
+    .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-glow); }
+    .opt input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+    .opt:focus-within { outline: 3px solid #86efac; outline-offset: 2px; }
+    fieldset { border: 0; min-width: 0; }
+    .sum { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px; margin-bottom: 14px; }
+    .sum .feed-item { padding: 10px 0; }
+    .sum .total { font-size: 20px; font-weight: 800; }
+    .camp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+    .kv { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .kv div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kv b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kv span { font-size: 12.5px; color: var(--text-muted); }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; padding: 8px 6px; }
+    .tbl td { padding: 12px 6px; border-top: 1px solid var(--border); }
+    .tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+    .topups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .topups .opt { justify-content: center; }
+    .topups .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .topups .opt { position: relative; }
+    .split-bar { display: flex; height: 36px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); font-weight: 700; font-size: 13px; margin: 12px 0 6px; }
+    .split-bar span { display: grid; place-items: center; white-space: nowrap; }
+    .split-bar .u { width: 15%; min-width: 52px; background: var(--accent); color: #000; }
+    .split-bar .p { flex: 1; background: var(--surface-2); color: var(--text-muted); }
+    @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr; } .kv b { font-size: 18px; } .tbl { font-size: 13px; } }
+
+    /* ---- v3 additions ---- */
+    .tabs { overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { font-size: 13px; padding: 0 6px; min-width: 52px; white-space: nowrap; flex: 1 0 auto; }
+    .tabs .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 3px; border-radius: 999px; background: var(--accent); color: #000; font-size: 11px; line-height: 18px; }
+    .chip.warn { color: var(--warn); background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.35); }
+    .chip.bad { color: var(--danger); background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.35); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .stack > * + * { margin-top: 10px; }
+    h2.sec { font-size: 17px; margin-bottom: 10px; }
+    .small { font-size: 13px; }
+    .empty { text-align: center; padding: 26px 12px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 16px; }
+    .empty .big { font-size: 30px; margin-bottom: 6px; }
+    .empty strong { display: block; color: var(--text); margin-bottom: 4px; }
+    .errbox { border: 1px solid rgba(248,113,113,.45); background: rgba(248,113,113,.08); border-radius: 14px; padding: 14px; }
+    .reason { margin-top: 8px; font-size: 13.5px; background: rgba(248,113,113,.08); border-left: 2px solid var(--danger); padding: 6px 10px; border-radius: 0 8px 8px 0; }
+    .skel { border-radius: 18px; height: 150px; margin-bottom: 16px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+    @keyframes sh { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+    .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; vertical-align: -3px; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .camp-head { display: flex; gap: 12px; align-items: flex-start; }
+    .logo-dot { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--surface-2); border: 1px solid var(--border); }
+    .camp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .checks { list-style: none; display: grid; gap: 8px; margin: 10px 0 14px; }
+    .checks .opt { font-weight: 500; align-items: flex-start; }
+    .checks .opt input { margin-top: 2px; }
+    .caption { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .caption code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+    select { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    input[type=url], input[type=email] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .seg button { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 0 12px; min-height: 40px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { color: #000; background: var(--accent); border-color: var(--accent); }
+    .mini-prog { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+    .mini-prog > div { height: 100%; background: var(--accent); }
+    .app-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .app-tile .btn-sm { margin-top: 6px; width: 100%; }
+    .breakdown .feed-item { padding: 9px 0; font-size: 14.5px; }
+    .breakdown .tot { font-weight: 800; }
+    .stepper { display: flex; gap: 6px; margin: 18px 0 14px; }
+    .stepper span { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); }
+    .stepper span.on { background: var(--accent); }
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 14px; margin-bottom: 10px; }
+    details.faq summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; list-style: none; }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: '+'; margin-left: auto; color: var(--accent); font-size: 20px; }
+    details.faq[open] summary::after { content: '−'; }
+    details.faq p { color: var(--text-muted); font-size: 14px; padding-bottom: 14px; }
+    .rules li { margin: 6px 0 6px 18px; font-size: 14.5px; }
+    .rules b { color: var(--accent); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    a { color: var(--accent); }
+
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="container head-row">
+      <a class="logo" href="app.html" aria-label="Postly home">Post<span>ly</span></a>
+      <nav aria-label="Main">
+        <button type="button" class="active" data-view="landing" aria-current="page">Home</button>
+        <button type="button" data-view="dashboard">Dashboard</button>
+        <a class="brandlink" href="brand.html">For brands</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="main" tabindex="-1">
+    <!-- ============ Landing ============ -->
+    <section id="landing" aria-label="Postly overview">
+      <div class="hero">
+        <div class="price-badge">$0.15 per verified post</div>
+        <h1>Share brands you like.<br>Get paid per post.</h1>
+        <p>Pick a campaign, put your own spin on it, and post it from your own account with a clear #ad. Every post we verify earns you $0.15.</p>
+        <button type="button" class="btn" data-go="onboard">Start earning →</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">$0.15</div><div class="label">You earn per post</div></div>
+        <div class="stat"><div class="num">$1.00</div><div class="label">Brand pays per post</div></div>
+        <div class="stat"><div class="num">15%</div><div class="label">Your cut</div></div>
+        <div class="stat"><div class="num">85%</div><div class="label">Platform keeps</div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec">How it works</h2>
+        <div class="feed-item">
+          <div><strong>1. Pick a campaign</strong><br><span class="muted small">Brands share a short brief and optional clips</span></div>
+          <span class="amount">Free</span>
+        </div>
+        <div class="feed-item">
+          <div><strong>2. Add your spin and post it</strong><br><span class="muted small">Your voice, face, caption or footage. You post it yourself, labeled #ad</span></div>
+          <span>You</span>
+        </div>
+        <div class="feed-item">
+          <div><strong>3. Paste the link, we verify</strong><br><span class="muted small">We check the label and your spin, usually within 24 hours</span></div>
+          <span class="amount">$0.15</span>
+        </div>
+        <p class="note"><b>Always labeled.</b> Every post carries <b>#ad</b> or the platform's paid-partnership label, so your followers know it's sponsored. Postly never posts for you.</p>
+      </div>
+
+      <div class="card" id="rulesCard">
+        <h2 class="sec">The rules, in plain words</h2>
+        <ul class="rules">
+          <li><b>$0.15</b> for every post we verify</li>
+          <li>Paid every Friday once you have <b>$5</b> or more, by Stripe to your bank or debit card. We pay the fees</li>
+          <li><b>$1</b> welcome bonus when your 20th post is verified</li>
+          <li><b>$1</b> for each friend you invite who reaches 50 verified posts. It comes from Postly, never from their $0.15</li>
+        </ul>
+      </div>
+
+      <h2 class="sec" style="margin-top:28px">Questions</h2>
+      <details class="faq"><summary>Do I need lots of followers?</summary><p>No follower minimum. Brands do get more out of real audiences, so posts that look like you (not like an ad copied word for word) do best.</p></details>
+      <details class="faq"><summary>Why would a post be rejected?</summary><p>The usual reasons: no #ad or paid-partnership label, the brand clip reposted with nothing of your own added, a private or deleted post, or a link from an account that isn't yours. You can fix it and resubmit.</p></details>
+      <details class="faq"><summary>Does Postly post on my accounts?</summary><p>No. You post everything yourself. Connecting an app only lets us confirm the account is yours and check that your post is live and labeled.</p></details>
+      <details class="faq"><summary>How do I get paid?</summary><p>Every Friday we pay everyone with $5 or more in verified earnings. The money goes through Stripe to your bank account or debit card and usually arrives in 1 to 3 business days. You set up payouts once, and Stripe checks who you are on its own secure page. We pay the fees, so you get the full amount. Pending posts don't count until they're verified. In the first tests we may pay by PayPal or Venmo by hand instead.</p></details>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:20px">
+        <div><strong>Run a brand?</strong><br><span class="muted small">$1.00 per verified post. Real people, real accounts.</span></div>
+        <a class="btn btn-outline btn-sm" href="brand.html">For brands →</a>
+      </div>
+
+      <div style="text-align:center; margin:30px 0 10px;">
+        <button type="button" class="btn" data-go="onboard">Get started</button>
+        <p class="small muted" style="margin-top:10px"><button type="button" class="linkish" data-go="dashboard" style="background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;min-height:44px;text-decoration:underline">Skip to the sample dashboard</button></p>
+      </div>
+    </section>
+
+    <!-- ============ Onboarding ============ -->
+    <section id="onboard" class="hidden" aria-label="Get started">
+      <div class="stepper" aria-hidden="true"><span id="st1" class="on"></span><span id="st2"></span><span id="st3"></span></div>
+      <p class="small muted" id="stepLabel" aria-live="polite">Step 1 of 3</p>
+
+      <div class="card" id="ob1" style="margin-top:10px">
+        <h2 class="sec" tabindex="-1" id="ob1h">Here's how you earn</h2>
+        <div class="feed-item"><div><strong>Pick a campaign</strong><br><span class="muted small">Only ones that fit you. Skip the rest</span></div><span>🎯</span></div>
+        <div class="feed-item"><div><strong>Make it yours</strong><br><span class="muted small">Add your take: talk, react, film, or write your own caption</span></div><span>✍️</span></div>
+        <div class="feed-item"><div><strong>Post it with #ad</strong><br><span class="muted small">From your own account. Turn on the paid-partnership label if the app has one</span></div><span>🏷️</span></div>
+        <div class="feed-item"><div><strong>Paste the link</strong><br><span class="muted small">We verify it, then $0.15 lands in your balance</span></div><span class="amount">$0.15</span></div>
+      </div>
+
+      <div class="card hidden" id="ob2" style="margin-top:10px">
+        <h2 class="sec" tabindex="-1" id="ob2h">Connect at least one account</h2>
+        <p class="muted small" style="margin-bottom:12px">We only use it to confirm the account is yours and check your posts. Postly never posts for you.</p>
+        <ul class="apps-grid" id="obApps"></ul>
+        <div class="err" id="ob2err" hidden></div>
+      </div>
+
+      <div class="card hidden" id="ob3" style="margin-top:10px">
+        <h2 class="sec" tabindex="-1" id="ob3h">Agree to the posting rules</h2>
+        <ul class="checks" id="obChecks">
+          <li><label class="opt"><input type="checkbox"> I'm 18 or older</label></li>
+          <li><label class="opt"><input type="checkbox"> I'll only post from my own real accounts</label></li>
+          <li><label class="opt"><input type="checkbox"> I'll add my own spin to every post</label></li>
+          <li><label class="opt"><input type="checkbox"> I'll keep #ad or the paid-partnership label on every post</label></li>
+        </ul>
+        <div class="err" id="ob3err" hidden></div>
+      </div>
+
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="btn btn-outline" id="obBack">Back</button>
+        <button type="button" class="btn" id="obNext">Next</button>
+      </div>
+    </section>
+
+    <!-- ============ Dashboard ============ -->
+    <section id="dashboard" class="hidden" aria-label="Your dashboard">
+      <div class="card">
+        <div class="balance-header">
+          <div>
+            <div class="muted" style="font-size:14px;" id="balLabel">Your balance</div>
+            <div class="balance-amount" id="balAmt" aria-labelledby="balLabel">$0.00</div>
+          </div>
+          <div style="text-align:right; font-size:14px;" class="muted" id="toGoTop"></div>
+        </div>
+        <div class="progress" id="prog" role="progressbar" aria-label="Progress to cash-out" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="progBar"></div></div>
+        <div class="row small muted"><span id="ruleLine">Paid every Friday at $5+ • We cover the fees</span></div>
+        <div class="small muted" id="pendLine" style="margin-top:4px"></div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="t-home" aria-controls="tab-home" aria-selected="true" class="active" data-tab="home">Home</button>
+        <button type="button" role="tab" id="t-earn" aria-controls="tab-earn" aria-selected="false" tabindex="-1" data-tab="earn">Earn</button>
+        <button type="button" role="tab" id="t-posts" aria-controls="tab-posts" aria-selected="false" tabindex="-1" data-tab="posts">Posts</button>
+        <button type="button" role="tab" id="t-apps" aria-controls="tab-apps" aria-selected="false" tabindex="-1" data-tab="apps">Apps</button>
+        <button type="button" role="tab" id="t-invite" aria-controls="tab-invite" aria-selected="false" tabindex="-1" data-tab="invite">Invite</button>
+        <button type="button" role="tab" id="t-cash" aria-controls="tab-cash" aria-selected="false" tabindex="-1" data-tab="cash">Payouts</button>
+      </div>
+
+      <!-- Home -->
+      <div id="tab-home" role="tabpanel" aria-labelledby="t-home" tabindex="0">
+        <div class="card" id="nextStep"></div>
+        <div class="card breakdown">
+          <h2 class="sec">How your balance adds up</h2>
+          <div id="breakdown"></div>
+        </div>
+        <div class="card" id="bonusCard"></div>
+        <div class="card">
+          <h2 class="sec">Recent activity</h2>
+          <div id="feed"></div>
+        </div>
+      </div>
+
+      <!-- Earn -->
+      <div id="tab-earn" role="tabpanel" aria-labelledby="t-earn" tabindex="0" class="hidden">
+        <p class="small muted" style="margin-bottom:12px">Sample campaigns from made-up brands. One post per campaign per app.</p>
+        <div id="campWrap" aria-live="polite" aria-busy="false"></div>
+      </div>
+
+      <!-- Posts -->
+      <div id="tab-posts" role="tabpanel" aria-labelledby="t-posts" tabindex="0" class="hidden">
+        <div class="seg" role="group" aria-label="Filter posts" id="postFilter">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="pending" aria-pressed="false">Pending</button>
+          <button type="button" data-f="approved" aria-pressed="false">Verified</button>
+          <button type="button" data-f="rejected" aria-pressed="false">Rejected</button>
+        </div>
+        <div id="postList"></div>
+        <div style="text-align:center;margin-top:6px"><button type="button" class="btn btn-outline btn-sm" id="verifyBtn">Demo: run verification on pending posts</button></div>
+        <p class="hint" style="text-align:center">In the demo, a link containing “noad” gets rejected for a missing label and “private” for a private post.</p>
+      </div>
+
+      <!-- Apps -->
+      <div id="tab-apps" role="tabpanel" aria-labelledby="t-apps" tabindex="0" class="hidden">
+        <p class="muted small" style="margin-bottom:12px">Connect the apps you post on. We only confirm the account is yours and check your posts. Postly never posts for you.</p>
+        <ul class="apps-grid" id="appsGrid"></ul>
+        <div class="card" style="margin-top:16px" id="appsBonus"></div>
+      </div>
+
+      <!-- Invite -->
+      <div id="tab-invite" role="tabpanel" aria-labelledby="t-invite" tabindex="0" class="hidden">
+        <div class="card">
+          <h2 class="sec">Invite friends, get $1 each</h2>
+          <div class="feed-item"><div><strong>1. Share your link</strong><br><span class="muted small">Friends sign up with it</span></div><span>🔗</span></div>
+          <div class="feed-item"><div><strong>2. They post</strong><br><span class="muted small">Their posts get verified like yours</span></div><span>📲</span></div>
+          <div class="feed-item"><div><strong>3. At their 50th verified post</strong><br><span class="muted small">You get $1. It comes from Postly, never from their $0.15</span></div><span class="amount">+$1.00</span></div>
+          <div class="referral-link" style="margin-top:14px">
+            <span id="refText">postly.app/r/you</span>
+            <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+          </div>
+          <p class="hint">Real friends with their own accounts only. Self-invites and duplicate accounts are removed.</p>
+        </div>
+        <div class="card">
+          <h2 class="sec">Your invites</h2>
+          <div id="refList"></div>
+        </div>
+      </div>
+
+      <!-- Payouts -->
+      <div id="tab-cash" role="tabpanel" aria-labelledby="t-cash" tabindex="0" class="hidden">
+        <div class="card">
+          <h2 class="sec">Payouts</h2>
+          <p class="muted small" style="margin-bottom:12px">Every Friday we pay everyone with <b>$5 or more</b> in verified earnings, through Stripe, to your bank account or debit card. We cover the fees, so you get the full amount. Pending posts count once they're verified.</p>
+          <div class="feed-item"><div><strong>Next payout</strong><br><span class="muted small" id="nextFri">Friday</span></div><span id="payAmt">$0.00</span></div>
+          <div class="feed-item"><div><strong>Payout account</strong><br><span class="muted small" id="payDest">Not set up yet</span></div><button type="button" class="btn btn-sm btn-outline" id="setupBtn">Set up payouts</button></div>
+        </div>
+        <div class="card hidden" id="setupPanel" role="region" aria-labelledby="setupH">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 class="sec" id="setupH" style="margin:0">Set up payouts</h2><span class="chip" id="setupStep">Step 1 of 3</span></div>
+          <div id="setupBody"></div>
+          <p class="hint">Demo only: nothing is collected here, and no bank or ID details are entered on this page.</p>
+        </div>
+        <button type="button" class="btn" id="cashBtn" style="width:100%; margin-top:4px;" aria-describedby="cashHint">Simulate Friday payout</button>
+        <p id="cashHint" style="text-align:center; margin-top:10px;" class="small muted"></p>
+        <div class="card" style="margin-top:16px">
+          <h2 class="sec">Payout history</h2>
+          <div id="cashList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Postly • Brands pay $1.00 • You earn $0.15 • Clean 15/85 split<br>
+    <span style="display:block;margin-top:6px;">Prototype with sample data · nothing is paid or posted · <a href="brand.html">For brands</a> · <a href="index.html">About Postly</a></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    // ---- Rules (cents). Locked: brand $1.00, poster $0.15. Everything on screen derives from these. ----
+    var PRICE = 100, PAY = 15;
+    var CASHOUT_MIN = 500;      // weekly Friday payout to everyone verified at $5+, Postly pays the Stripe fees
+    var payout = null;          // mocked: set after 'Set up payouts'
+    var BONUS = 100, BONUS_AT = 20;   // $1 welcome bonus at the 20th verified post
+    var REF = 100, REF_AT = 50;       // $1 to the referrer when a friend reaches 50 verified posts (paid by Postly)
+    var PLATS = ['TikTok', 'Instagram', 'YouTube', 'Facebook'];
+    var ICON = { TikTok: '🎵', Instagram: '📸', YouTube: '▶️', Facebook: '📘' };
+
+    var params = new URLSearchParams(location.search);
+    var isNew = params.get('demo') === 'new';
+    var failCamps = params.get('demo_error') === '1';
+
+    // ---- Sample state ----
+    var seq = 100;
+    var S = isNew ? {
+      verified: 0, cashed: 0, adjust: 0,
+      apps: { TikTok: false, Instagram: false, YouTube: false, Facebook: false },
+      posts: [], refs: [], cashouts: []
+    } : {
+      verified: 22, cashed: 0, adjust: 0,
+      apps: { TikTok: true, Instagram: true, YouTube: false, Facebook: false },
+      posts: [
+        { id: 1, camp: 'c2', plat: 'TikTok', url: 'https://www.tiktok.com/@you/video/7431', status: 'pending', when: '20 min ago' },
+        { id: 2, camp: 'c1', plat: 'Instagram', url: 'https://www.instagram.com/reel/Cx81', status: 'pending', when: '1 hr ago' },
+        { id: 3, camp: 'c2', plat: 'Instagram', url: 'https://www.instagram.com/reel/Cw22', status: 'rejected', when: 'Yesterday', reason: 'Looks like the brand clip reposted with nothing of your own. Add your voice, face, caption or footage, then resubmit.' },
+        { id: 4, camp: 'c1', plat: 'TikTok', url: 'https://www.tiktok.com/@you/video/7301', status: 'approved', when: 'Yesterday' },
+        { id: 5, camp: 'c4', plat: 'Instagram', url: 'https://www.instagram.com/reel/Cv09', status: 'approved', when: '2 days ago' },
+        { id: 6, camp: 'c4', plat: 'TikTok', url: 'https://www.tiktok.com/@you/video/7210', status: 'approved', when: '3 days ago' }
+      ],
+      refs: [{ name: 'Alex', joined: 'Joined today', posts: 0 }, { name: 'Jordan', joined: 'Joined 2 weeks ago', posts: 23 }],
+      cashouts: []
+    };
+    var CAMPS = [
+      { id: 'c1', brand: 'FocusFlow', emoji: '⏱️', title: 'Show how you stay focused', brief: 'Show 10–30 seconds of how you study or work with a focus timer. Say one honest thing you like about it.', dos: 'Do: real desk, your voice, your opinion.', donts: "Don't: claim it cured anything or that you're a pro.", plats: ['TikTok', 'Instagram'], tag: '@focusflow', left: 188 },
+      { id: 'c2', brand: 'Sample Oat Drink', emoji: '🥛', title: 'Your morning in 15 seconds', brief: 'Use the brand clip or your own footage. Add your voice-over or a caption about your actual morning.', dos: 'Do: keep it real, your kitchen, your routine.', donts: "Don't: make health claims.", plats: ['Instagram', 'TikTok', 'Facebook'], tag: '@sampleoat', left: 42 },
+      { id: 'c3', brand: 'Trailhead Socks', emoji: '🧦', title: 'Gym bag check', brief: 'Show what is in your gym bag and where the socks fit in.', dos: 'Do: quick, funny, yours.', donts: "Don't: compare to other brands by name.", plats: ['YouTube', 'TikTok'], tag: '@trailheadsocks', left: 0 }
+    ];
+    var campName = { c4: 'Sample Snack Co. (ended)' };
+    CAMPS.forEach(function (c) { campName[c.id] = c.brand; });
+    if (params.has('demo_balance')) { var want = parseInt(params.get('demo_balance'), 10); if (!isNaN(want)) S.adjust = Math.min(want, 1000000) - computed(); }
+
+    // ---- Helpers ----
+    function $(id) { return document.getElementById(id); }
+    function usd(c) { return '$' + (c / 100).toFixed(2); }
+    function usdShort(c) { return c % 100 === 0 ? '$' + (c / 100) : usd(c); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+    var toastTimer;
+    function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+    function bonusEarned() { return S.verified >= BONUS_AT ? BONUS : 0; }
+    function refEarned() { return S.refs.filter(function (r) { return r.posts >= REF_AT; }).length * REF; }
+    function computed() { return S.verified * PAY + bonusEarned() + refEarned() - S.cashed; }
+    function balance() { return Math.max(0, computed() + S.adjust); }
+    function pending() { return S.posts.filter(function (p) { return p.status === 'pending'; }); }
+    function canCashOut() { return balance() >= CASHOUT_MIN; }
+    function connectedCount() { return PLATS.filter(function (p) { return S.apps[p]; }).length; }
+    function postsToGo(c) { return Math.ceil(Math.max(0, c) / PAY); }
+    function chip(status) { return status === 'approved' ? '<span class="chip ok">Verified</span>' : status === 'pending' ? '<span class="chip warn">Pending</span>' : '<span class="chip bad">Rejected</span>'; }
+
+    // ---- Render ----
+    function renderBalance() {
+      var b = balance(), pct = Math.max(0, Math.min(100, b / CASHOUT_MIN * 100));
+      $('balAmt').textContent = usd(b);
+      $('progBar').style.width = pct.toFixed(1) + '%';
+      var prog = $('prog'); prog.setAttribute('aria-valuenow', Math.round(pct)); prog.setAttribute('aria-valuetext', usd(b) + ' of ' + usd(CASHOUT_MIN));
+      $('toGoTop').textContent = canCashOut() ? 'Paid this Friday' : usd(CASHOUT_MIN - b) + ' to ' + usdShort(CASHOUT_MIN);
+      var pn = pending().length;
+      $('pendLine').textContent = pn ? pn + ' post' + (pn === 1 ? '' : 's') + ' pending · ' + usd(pn * PAY) + ' once verified' : '';
+      $('payAmt').textContent = usd(b);
+      $('nextFri').textContent = nextFriday() + (canCashOut() ? '' : ' · you need $5 to be included');
+      $('payDest').textContent = payout ? payout.type + ' ending ' + payout.last4 + ' (sample)' : 'Not set up yet';
+      $('setupBtn').textContent = payout ? 'Change' : 'Set up payouts';
+      var btn = $('cashBtn');
+      btn.textContent = 'Simulate Friday payout of ' + usd(b);
+      btn.setAttribute('aria-disabled', canCashOut() ? 'false' : 'true');
+      $('cashHint').textContent = canCashOut() ? (payout ? 'Demo button. On the real Friday you get the full ' + usd(b) + ' by Stripe, usually 1–3 business days to arrive.' : 'Set up payouts first, so Friday\'s payment has somewhere to go.') :
+        'Unlocks at ' + usdShort(CASHOUT_MIN) + ' · ' + usd(CASHOUT_MIN - b) + ' to go (about ' + postsToGo(CASHOUT_MIN - b) + ' more verified posts).';
+      var cnt = $('t-posts'); cnt.innerHTML = 'Posts' + (pn ? '<span class="count" aria-label="' + pn + ' pending">' + pn + '</span>' : '');
+    }
+    function renderHome() {
+      var b = balance(), ns;
+      if (!connectedCount()) ns = ['🔌', 'Connect an app to start', 'Link the account you post from so we can check your posts.', 'apps', 'Connect an app'];
+      else if (canCashOut() && !payout) ns = ['🏦', 'Set up payouts', 'You have ' + usd(b) + ' ready. Set up payouts once and we pay you every Friday, by Stripe, to your bank or debit card.', 'cash', 'Set up payouts'];
+      else if (canCashOut()) ns = ['💸', usd(b) + ' is paid this Friday', 'Stripe sends it to your ' + payout.type.toLowerCase() + '. We cover the fees, so you get the full amount.', 'cash', 'See payouts'];
+      else if (S.posts.some(function (p) { return p.status === 'rejected'; })) ns = ['🛠️', 'Fix a rejected post', 'One post needs a quick fix before it can earn. See the reason and resubmit.', 'posts', 'See why'];
+      else ns = ['🎯', 'Pick your next campaign', usd(CASHOUT_MIN - b) + ' to go until your first Friday payout. That is about ' + postsToGo(CASHOUT_MIN - b) + ' verified posts.', 'earn', 'See campaigns'];
+      $('nextStep').innerHTML = '<div class="camp-head"><div class="logo-dot" aria-hidden="true">' + ns[0] + '</div><div style="flex:1"><h2 class="sec" style="margin-bottom:4px">' + esc(ns[1]) + '</h2><p class="muted small">' + esc(ns[2]) + '</p>' +
+        '<button type="button" class="btn btn-sm" style="margin-top:12px" data-jump="' + ns[3] + '">' + esc(ns[4]) + ' →</button></div></div>';
+      var rows = [
+        ['Verified posts', S.verified + ' × $0.15', S.verified * PAY],
+        ['Welcome bonus', S.verified >= BONUS_AT ? 'Unlocked at post 20' : S.verified + ' / ' + BONUS_AT + ' posts', bonusEarned()],
+        ['Invite rewards', refEarned() / REF + ' friend' + (refEarned() / REF === 1 ? '' : 's') + ' at 50 posts', refEarned()]
+      ];
+      if (S.cashed) rows.push(['Paid out', 'Sent by Stripe', -S.cashed]);
+      if (S.adjust) rows.push(['Demo adjustment', 'Preview only', S.adjust]);
+      $('breakdown').innerHTML = rows.map(function (r) { return '<div class="feed-item"><div>' + r[0] + '<br><span class="muted small">' + r[1] + '</span></div><span class="' + (r[2] > 0 ? 'amount' : '') + '">' + (r[2] < 0 ? '−' + usd(-r[2]) : usd(r[2])) + '</span></div>'; }).join('') +
+        '<div class="feed-item tot"><span>Balance</span><span>' + usd(b) + '</span></div>' +
+        (pending().length ? '<p class="hint">Not counted yet: ' + pending().length + ' pending post' + (pending().length === 1 ? '' : 's') + ' (' + usd(pending().length * PAY) + ').</p>' : '');
+      var done = S.verified >= BONUS_AT, pct = Math.min(100, S.verified / BONUS_AT * 100);
+      $('bonusCard').innerHTML = '<div class="row"><h2 class="sec" style="margin:0">$1 welcome bonus</h2>' + (done ? '<span class="chip ok">Earned</span>' : '<span class="chip">' + S.verified + ' / ' + BONUS_AT + '</span>') + '</div>' +
+        '<div class="mini-prog" role="progressbar" aria-label="Welcome bonus progress" aria-valuemin="0" aria-valuemax="' + BONUS_AT + '" aria-valuenow="' + Math.min(S.verified, BONUS_AT) + '"><div style="width:' + pct + '%"></div></div>' +
+        '<p class="muted small" style="margin-top:8px">' + (done ? 'Added to your balance when your 20th post was verified.' : 'Unlocks when your 20th post is verified. ' + (BONUS_AT - S.verified) + ' to go.') + '</p>';
+      var items = S.posts.slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 5).map(function (p) {
+        var amt = p.status === 'approved' ? '<span class="amount">+$0.15</span>' : p.status === 'pending' ? '<span class="muted small">$0.15 pending</span>' : '<span class="muted small">$0.00</span>';
+        return '<div class="feed-item"><div class="left"><div class="platform">' + (p.status === 'approved' ? 'Verified' : p.status === 'pending' ? 'Submitted' : 'Rejected') + ' · ' + esc(campName[p.camp] || '') + ' on ' + p.plat + '</div><div class="time">' + esc(p.when) + '</div></div>' + amt + '</div>';
+      });
+      if (S.verified >= BONUS_AT) items.push('<div class="feed-item"><div class="left"><div class="platform">Welcome bonus · 20 posts verified</div><div class="time">Earlier</div></div><span class="amount">+$1.00</span></div>');
+      S.cashouts.slice().reverse().forEach(function (c) { items.unshift('<div class="feed-item"><div class="left"><div class="platform">Friday payout (Stripe)</div><div class="time">' + c.when + '</div></div><span>−' + usd(c.amt) + '</span></div>'); });
+      $('feed').innerHTML = items.length ? items.join('') : emptyBox('📭', 'Nothing yet', 'Your verified posts and bonuses will show up here.');
+    }
+    function emptyBox(icon, title, text, btn) {
+      return '<div class="empty"><div class="big" aria-hidden="true">' + icon + '</div><strong>' + esc(title) + '</strong>' + esc(text) + (btn ? '<div style="margin-top:12px">' + btn + '</div>' : '') + '</div>';
+    }
+
+    // ---- Campaigns (Earn) ----
+    var campsState = 'idle', openCamp = null;
+    function loadCamps() {
+      campsState = 'loading'; renderCamps();
+      setTimeout(function () { campsState = failCamps ? 'error' : 'ready'; failCamps = false; renderCamps(); }, 600);
+    }
+    function submittedFor(cid, plat) { return S.posts.some(function (p) { return p.camp === cid && p.plat === plat && p.status !== 'rejected'; }); }
+    function renderCamps() {
+      var w = $('campWrap');
+      w.setAttribute('aria-busy', campsState === 'loading' ? 'true' : 'false');
+      if (campsState === 'loading' || campsState === 'idle') { w.innerHTML = '<div class="skel"></div><div class="skel"></div><span class="sr-only">Loading campaigns…</span>'; return; }
+      if (campsState === 'error') { w.innerHTML = '<div class="errbox" role="alert"><strong>Couldn\'t load campaigns.</strong><p class="muted small" style="margin:4px 0 10px">Check your connection and try again.</p><button type="button" class="btn btn-sm" id="retryCamps">Try again</button></div>'; return; }
+      var open = CAMPS.filter(function (c) { return c.left > 0; });
+      if (!open.length) { w.innerHTML = emptyBox('🗂️', 'No campaigns right now', 'New ones show up most weeks. We will list them here.'); return; }
+      w.innerHTML = CAMPS.map(campCard).join('');
+    }
+    function campCard(c) {
+      var full = c.left <= 0, isOpen = openCamp === c.id;
+      var platsOk = c.plats.filter(function (p) { return S.apps[p]; });
+      var h = '<article class="card" id="camp-' + c.id + '" aria-labelledby="ct-' + c.id + '"><div class="camp-head"><div class="logo-dot" aria-hidden="true">' + c.emoji + '</div><div style="flex:1;min-width:0">' +
+        '<div class="row"><h3 id="ct-' + c.id + '" style="font-size:16px">' + esc(c.brand) + '</h3><span class="amount">$0.15 / post</span></div>' +
+        '<div class="muted small">' + esc(c.title) + '</div></div></div>' +
+        '<p style="font-size:14.5px;margin-top:10px">' + esc(c.brief) + '</p>' +
+        '<div class="camp-meta">' + c.plats.map(function (p) { return '<span class="chip' + (S.apps[p] ? ' ok' : '') + '">' + ICON[p] + ' ' + p + '</span>'; }).join('') + '<span class="chip">Tag ' + esc(c.tag) + '</span>' + (full ? '<span class="chip bad">Full</span>' : '<span class="chip">' + c.left + ' posts left</span>') + '</div>';
+      if (full) return h + '<p class="muted small">This campaign has all the posts it needs. Check back for new ones.</p></article>';
+      if (!isOpen) return h + '<button type="button" class="btn btn-sm" data-open="' + c.id + '" aria-expanded="false" aria-controls="panel-' + c.id + '">Start a post</button></article>';
+      h += '<div class="panel" id="panel-' + c.id + '">';
+      h += '<p class="small"><b>' + esc(c.dos) + '</b><br><span class="muted">' + esc(c.donts) + '</span></p>';
+      h += '<div class="row" style="margin-top:10px"><span class="small muted">Brand clip (optional)</span><button type="button" class="btn btn-outline btn-sm" data-clip="' + c.id + '">Get clip (demo)</button></div>';
+      h += '<div class="lbl" style="margin-top:14px">Caption starter</div><div class="caption"><code id="cap-' + c.id + '">#ad ' + esc(c.tag) + ' [your own words here]</code><button type="button" class="copy-btn" data-cap="' + c.id + '">Copy</button></div>';
+      h += '<p class="note"><b>#ad goes first.</b> Put it at the start of the caption or turn on the app\'s paid-partnership label. Posts without it are rejected.</p>';
+      h += '<fieldset style="margin-top:14px"><legend class="lbl">Before you submit</legend><ul class="checks" id="chk-' + c.id + '">' +
+        ['I added my own spin (my voice, face, caption or footage)', 'The post shows #ad or the paid-partnership label', 'I posted it myself from my own real account', 'I followed the do\'s and don\'ts above'].map(function (t) { return '<li><label class="opt"><input type="checkbox" data-chk="' + c.id + '"> ' + esc(t) + '</label></li>'; }).join('') + '</ul></fieldset>';
+      h += '<div class="field"><label for="plat-' + c.id + '">Posted on</label><select id="plat-' + c.id + '">' + c.plats.map(function (p) { var dis = !S.apps[p] || submittedFor(c.id, p); return '<option value="' + p + '"' + (dis ? ' disabled' : '') + '>' + p + (!S.apps[p] ? ' (connect in Apps)' : submittedFor(c.id, p) ? ' (already submitted)' : '') + '</option>'; }).join('') + '</select>' +
+        (platsOk.length ? '' : '<div class="err">Connect ' + c.plats.join(' or ') + ' in Apps first.</div>') + '</div>';
+      h += '<div class="field"><label for="url-' + c.id + '">Link to your post</label><input type="url" id="url-' + c.id + '" inputmode="url" autocomplete="off" placeholder="https://…" aria-describedby="uerr-' + c.id + '"><div class="err" id="uerr-' + c.id + '" hidden></div></div>';
+      h += '<button type="button" class="btn" style="width:100%" data-submit="' + c.id + '">Submit for verification</button>';
+      h += '<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" data-close="' + c.id + '" aria-expanded="true" aria-controls="panel-' + c.id + '">Cancel</button>';
+      return h + '</div></article>';
+    }
+    function firstFreePlat(c) { var a = c.plats.filter(function (p) { return S.apps[p] && !submittedFor(c.id, p); }); return a[0]; }
+    function hostOk(url, plat) {
+      var u; try { u = new URL(url); } catch (e) { return 'bad'; }
+      if (!/^https?:$/.test(u.protocol)) return 'bad';
+      var h = u.hostname.replace(/^(www|m|vm)\./, '');
+      var re = { TikTok: /(^|\.)tiktok\.com$/, Instagram: /(^|\.)instagram\.com$/, YouTube: /(^|\.)(youtube\.com|youtu\.be)$/, Facebook: /(^|\.)(facebook\.com|fb\.watch)$/ }[plat];
+      return re.test(h) ? 'ok' : 'host';
+    }
+    function submitPost(cid, btn) {
+      var c = CAMPS.filter(function (x) { return x.id === cid; })[0];
+      var boxes = document.querySelectorAll('[data-chk="' + cid + '"]');
+      var allChecked = Array.prototype.every.call(boxes, function (b) { return b.checked; });
+      var sel = $('plat-' + cid), plat = sel.value, opt = sel.options[sel.selectedIndex];
+      var url = $('url-' + cid).value.trim(), err = $('uerr-' + cid), msg = '';
+      if (!allChecked) msg = 'Tick all four boxes first. They are what we check.';
+      else if (!S.apps[plat] || (opt && opt.disabled)) msg = 'Pick an app you have connected and have not already used for this campaign.';
+      else if (!url) msg = 'Paste the link to your post.';
+      else { var hk = hostOk(url, plat); if (hk === 'bad') msg = 'That doesn\'t look like a link. It should start with https://'; else if (hk === 'host') msg = 'That link isn\'t from ' + plat + '. Check the app you picked.'; else if (S.posts.some(function (p) { return p.url === url && p.status !== 'rejected'; })) msg = 'You already submitted this link.'; }
+      err.textContent = msg; err.hidden = !msg;
+      if (msg) { $('url-' + cid).setAttribute('aria-invalid', 'true'); (allChecked ? $('url-' + cid) : boxes[0]).focus(); return; }
+      $('url-' + cid).removeAttribute('aria-invalid');
+      btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span> Checking link…';
+      setTimeout(function () {
+        S.posts.forEach(function (p) { if (p.camp === cid && p.plat === plat && p.status === 'rejected') p.resubmitted = true; });
+        S.posts = S.posts.filter(function (p) { return !(p.camp === cid && p.plat === plat && p.status === 'rejected'); });
+        S.posts.push({ id: ++seq, camp: cid, plat: plat, url: url, status: 'pending', when: 'Just now' });
+        c.left = Math.max(0, c.left - 1); openCamp = null;
+        renderAll(); toast('Submitted. Verification usually takes under 24 hours.');
+        var card = $('camp-' + cid); if (card) card.querySelector('h3').setAttribute('tabindex', '-1'), card.querySelector('h3').focus();
+      }, 900);
+    }
+
+    // ---- Posts ----
+    var filter = 'all';
+    function renderPosts() {
+      var counts = { all: S.posts.length, pending: 0, approved: 0, rejected: 0 };
+      S.posts.forEach(function (p) { counts[p.status]++; });
+      document.querySelectorAll('#postFilter button').forEach(function (b) { var f = b.dataset.f; b.setAttribute('aria-pressed', f === filter ? 'true' : 'false'); b.textContent = { all: 'All', pending: 'Pending', approved: 'Verified', rejected: 'Rejected' }[f] + ' (' + counts[f] + ')'; });
+      var list = S.posts.filter(function (p) { return filter === 'all' || p.status === filter; }).sort(function (a, b) { return b.id - a.id; });
+      $('verifyBtn').hidden = !counts.pending;
+      if (!list.length) {
+        $('postList').innerHTML = filter === 'all' ? emptyBox('📝', 'No posts yet', 'Pick a campaign, post it with your own spin and #ad, then paste the link here.', '<button type="button" class="btn btn-sm" data-jump="earn">See campaigns</button>') :
+          emptyBox(filter === 'rejected' ? '✅' : '🕒', 'No ' + ({ pending: 'pending', approved: 'verified', rejected: 'rejected' }[filter]) + ' posts', filter === 'rejected' ? 'Nice. Nothing needs fixing.' : 'They will show up here.');
+        return;
+      }
+      $('postList').innerHTML = list.map(function (p) {
+        return '<div class="card" style="padding:14px"><div class="row"><strong style="font-size:15px">' + esc(campName[p.camp] || '') + ' · ' + ICON[p.plat] + ' ' + p.plat + '</strong>' + chip(p.status) + '</div>' +
+          '<div class="small muted" style="overflow-wrap:anywhere;margin-top:4px">' + esc(p.url) + '</div><div class="row small muted" style="margin-top:4px"><span>' + esc(p.when) + '</span><span>' + (p.status === 'approved' ? '<span class="amount">+$0.15</span>' : p.status === 'pending' ? 'Checking label and spin' : 'Not paid') + '</span></div>' +
+          (p.status === 'rejected' ? '<div class="reason"><b>Why:</b> ' + esc(p.reason) + '</div>' + (CAMPS.some(function (c) { return c.id === p.camp && c.left > 0; }) ? '<button type="button" class="btn btn-outline btn-sm" style="margin-top:10px" data-fix="' + p.camp + '">Fix and resubmit</button>' : '') : '') + '</div>';
+      }).join('');
+    }
+    function runVerification() {
+      var a = 0, r = 0;
+      pending().forEach(function (p) {
+        if (/noad/i.test(p.url)) { p.status = 'rejected'; p.reason = 'We couldn\'t see #ad or a paid-partnership label. Edit the post to add it, then resubmit.'; r++; }
+        else if (/private/i.test(p.url)) { p.status = 'rejected'; p.reason = 'The post is private or deleted, so we couldn\'t check it. Make it public and resubmit.'; r++; }
+        else { p.status = 'approved'; p.when = 'Just now'; S.verified++; a++; if (S.verified === BONUS_AT) toast('Welcome bonus unlocked: +$1.00'); }
+      });
+      renderAll();
+      if (S.verified !== BONUS_AT || !a) toast(a + ' verified · +' + usd(a * PAY) + (r ? ' · ' + r + ' rejected' : ''));
+    }
+
+    // ---- Apps ----
+    var connecting = {};
+    function appTile(p, small) {
+      var on = S.apps[p], busy = connecting[p];
+      return '<li class="app-tile' + (on ? ' connected' : '') + '"><div class="icon" aria-hidden="true">' + ICON[p] + '</div><strong>' + p + '</strong>' +
+        '<span class="small" style="color:' + (on ? 'var(--accent)' : 'var(--text-muted)') + '">' + (on ? 'Connected · @you' : 'Not connected') + '</span>' +
+        '<button type="button" class="btn btn-sm ' + (on ? 'btn-outline' : '') + '" data-app="' + p + '"' + (busy ? ' disabled' : '') + ' aria-label="' + (on ? 'Disconnect ' : 'Connect ') + p + '">' + (busy ? '<span class="spin" aria-hidden="true"></span> Connecting…' : on ? 'Disconnect' : 'Connect') + '</button></li>';
+    }
+    function renderApps() {
+      $('appsGrid').innerHTML = PLATS.map(function (p) { return appTile(p); }).join('');
+      $('obApps').innerHTML = PLATS.map(function (p) { return appTile(p, true); }).join('');
+      var n = connectedCount();
+      $('appsBonus').innerHTML = '<h2 class="sec">Why connect more apps?</h2><p class="muted small">More apps means more campaigns you can join. There is no per-app bonus; it would pay people who never post. Instead, your one-time <b style="color:var(--text)">$1 welcome bonus</b> unlocks at your 20th verified post' +
+        (S.verified >= BONUS_AT ? ' (earned ✓).' : ' (' + S.verified + ' / 20).') + '</p><p class="small" style="margin-top:8px">' + n + ' of 4 apps connected.</p>';
+    }
+    function toggleApp(p) {
+      if (S.apps[p]) { S.apps[p] = false; renderAll(); toast(p + ' disconnected'); var b = document.querySelector('[data-app="' + p + '"]'); if (b) b.focus(); return; }
+      connecting[p] = true; renderApps();
+      setTimeout(function () { connecting[p] = false; S.apps[p] = true; renderAll(); toast(p + ' connected (demo)'); var b = document.querySelector('#' + (isVisible('onboard') ? 'obApps' : 'appsGrid') + ' [data-app="' + p + '"]'); if (b) b.focus(); }, 700);
+    }
+
+    // ---- Invites ----
+    function renderRefs() {
+      if (!S.refs.length) { $('refList').innerHTML = emptyBox('👋', 'No invites yet', 'Share your link with a friend who already posts. You get $1 when they reach 50 verified posts.'); return; }
+      $('refList').innerHTML = S.refs.map(function (r) {
+        var done = r.posts >= REF_AT;
+        return '<div class="feed-item"><div style="flex:1"><div class="row"><span>' + esc(r.name) + ' <span class="muted small">' + esc(r.joined) + '</span></span><span class="' + (done ? 'amount' : 'small muted') + '">' + (done ? '+$1.00' : Math.min(r.posts, REF_AT) + ' / ' + REF_AT + ' posts') + '</span></div>' +
+          '<div class="mini-prog" role="progressbar" aria-label="' + esc(r.name) + ' progress to 50 verified posts" aria-valuemin="0" aria-valuemax="50" aria-valuenow="' + Math.min(r.posts, REF_AT) + '"><div style="width:' + Math.min(100, r.posts / REF_AT * 100) + '%"></div></div></div></div>';
+      }).join('');
+    }
+    // ---- Cash ----
+    function renderCash() {
+      $('cashList').innerHTML = S.cashouts.length ? S.cashouts.slice().reverse().map(function (c) { return '<div class="feed-item"><div class="left"><div class="platform">Stripe payout</div><div class="time">' + c.when + ' · fee paid by Postly</div></div><span>' + usd(c.amt) + '</span></div>'; }).join('') :
+        emptyBox('🏦', 'No payouts yet', 'Your first one goes out on the Friday after you reach $5.');
+    }
+    function renderAll() { renderBalance(); renderHome(); if (campsState !== 'idle') renderCamps(); renderPosts(); renderApps(); renderRefs(); renderCash(); }
+
+    // ---- Views ----
+    function isVisible(id) { return !$(id).classList.contains('hidden'); }
+    function setView(view) {
+      ['landing', 'onboard', 'dashboard'].forEach(function (v) { $(v).classList.toggle('hidden', v !== view); });
+      document.querySelectorAll('nav button').forEach(function (b) {
+        var on = b.dataset.view === view || (view === 'onboard' && b.dataset.view === 'landing');
+        b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+      window.scrollTo(0, 0);
+      history.replaceState(null, '', view === 'landing' ? location.pathname + location.search : location.pathname + location.search + '#' + view);
+    }
+    document.querySelectorAll('nav button').forEach(function (btn) { btn.addEventListener('click', function () { setView(btn.dataset.view); }); });
+    document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.go === 'onboard') { step = 1; renderStep(); } setView(b.dataset.go); }); });
+
+    // ---- Onboarding ----
+    var step = 1;
+    function renderStep() {
+      [1, 2, 3].forEach(function (i) { $('ob' + i).classList.toggle('hidden', i !== step); $('st' + i).classList.toggle('on', i <= step); });
+      $('stepLabel').textContent = 'Step ' + step + ' of 3';
+      $('obBack').textContent = step === 1 ? 'Back to home' : 'Back';
+      $('obNext').textContent = step === 3 ? 'Finish' : 'Next';
+      $('ob2err').hidden = true; $('ob3err').hidden = true;
+    }
+    $('obBack').addEventListener('click', function () { if (step === 1) { setView('landing'); return; } step--; renderStep(); $('ob' + step + 'h').focus(); });
+    $('obNext').addEventListener('click', function () {
+      if (step === 2 && !connectedCount()) { $('ob2err').textContent = 'Connect at least one app to continue.'; $('ob2err').hidden = false; return; }
+      if (step === 3) {
+        var ok = Array.prototype.every.call(document.querySelectorAll('#obChecks input'), function (i) { return i.checked; });
+        if (!ok) { $('ob3err').textContent = 'Please agree to all four rules. They keep your accounts and Postly in good standing.'; $('ob3err').hidden = false; document.querySelector('#obChecks input:not(:checked)').focus(); return; }
+        setView('dashboard'); selectTab('earn', false); toast('You\'re set. Pick your first campaign.'); return;
+      }
+      step++; renderStep(); $('ob' + step + 'h').focus();
+    });
+
+    // ---- Tabs ----
+    var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tabs [role=tab]'));
+    function selectTab(name, focus) {
+      tabBtns.forEach(function (b) {
+        var on = b.dataset.tab === name;
+        b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+        $(b.getAttribute('aria-controls')).classList.toggle('hidden', !on);
+        if (on && focus) b.focus();
+        if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+      if (name === 'earn' && campsState === 'idle') loadCamps();
+    }
+    tabBtns.forEach(function (btn, i) {
+      btn.addEventListener('click', function () { selectTab(btn.dataset.tab, false); });
+      btn.addEventListener('keydown', function (e) {
+        var n = tabBtns.length, j = -1;
+        if (e.key === 'ArrowRight') j = (i + 1) % n; else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+        else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = n - 1;
+        if (j > -1) { e.preventDefault(); selectTab(tabBtns[j].dataset.tab, true); }
+      });
+    });
+
+    // ---- Copy with fallbacks ----
+    function copyText(text, el, label) {
+      function legacy() {
+        var ok = false, ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) toast(label + ' copied');
+        else { var r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); toast(label + ' selected — press and hold to copy'); }
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast(label + ' copied'); }, legacy); else legacy();
+    }
+    $('copyBtn').addEventListener('click', function () { copyText($('refText').textContent.trim(), $('refText'), 'Link'); });
+
+    // ---- Delegated clicks ----
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.jump) { selectTab(t.dataset.jump, true); return; }
+      if (t.id === 'retryCamps') { loadCamps(); return; }
+      if (t.dataset.open) { openCamp = t.dataset.open; renderCamps(); var c = CAMPS.filter(function (x) { return x.id === openCamp; })[0]; var fp = firstFreePlat(c); if (fp) $('plat-' + c.id).value = fp; var first = document.querySelector('[data-chk="' + openCamp + '"]'); if (first) first.focus(); return; }
+      if (t.dataset.close) { var id = t.dataset.close; openCamp = null; renderCamps(); var ob = document.querySelector('[data-open="' + id + '"]'); if (ob) ob.focus(); return; }
+      if (t.dataset.clip) { toast('Clip download is mocked in this prototype'); return; }
+      if (t.dataset.cap) { copyText($('cap-' + t.dataset.cap).textContent, $('cap-' + t.dataset.cap), 'Caption'); return; }
+      if (t.dataset.submit) { submitPost(t.dataset.submit, t); return; }
+      if (t.dataset.fix) { selectTab('earn', false); openCamp = t.dataset.fix; if (campsState === 'ready') { renderCamps(); var c2 = CAMPS.filter(function (x) { return x.id === openCamp; })[0]; var f2 = firstFreePlat(c2); if (f2) $('plat-' + c2.id).value = f2; $('camp-' + openCamp).scrollIntoView(); } return; }
+      if (t.dataset.app) { toggleApp(t.dataset.app); return; }
+      if (t.dataset.f) { filter = t.dataset.f; renderPosts(); return; }
+    });
+    $('verifyBtn').addEventListener('click', runVerification);
+
+    // ---- Payouts (mocked Stripe Connect) ----
+    function nextFriday() {
+      var d = new Date(), add = (5 - d.getDay() + 7) % 7; if (add === 0 && d.getHours() >= 12) add = 7;
+      d.setDate(d.getDate() + add);
+      return d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    }
+    var setupStep = 0;
+    function renderSetup() {
+      var panel = $('setupPanel');
+      if (!setupStep) { panel.classList.add('hidden'); return; }
+      panel.classList.remove('hidden');
+      $('setupStep').textContent = 'Step ' + setupStep + ' of 3';
+      var h = '';
+      if (setupStep === 1) h = '<p>Stripe checks your name, date of birth and ID on its own secure page, so Postly never sees your ID or bank details.</p><button type="button" class="btn" id="setupNext" style="width:100%;margin-top:12px">Continue to Stripe (demo)</button>';
+      else if (setupStep === 2) h = '<fieldset style="border:0;padding:0;margin:0"><legend class="lbl">Where should your Friday payout go?</legend><div style="display:grid;gap:8px;margin-top:8px">' +
+        '<label class="opt"><input type="radio" name="dest" value="Bank account" checked> Bank account (ACH)</label>' +
+        '<label class="opt"><input type="radio" name="dest" value="Debit card"> Debit card</label></div></fieldset>' +
+        '<button type="button" class="btn" id="setupNext" style="width:100%;margin-top:12px">Save (demo)</button>';
+      else h = '<p><b>You\'re set.</b> Payouts go to your ' + esc(payout.type.toLowerCase()) + ' ending ' + payout.last4 + ' (sample) every Friday you have $5 or more. We cover the fees.</p><button type="button" class="btn" id="setupNext" style="width:100%;margin-top:12px">Done</button>';
+      $('setupBody').innerHTML = h;
+      var nb = $('setupNext'); if (nb) nb.focus({ preventScroll: true });
+    }
+    function openSetup() { setupStep = 1; renderSetup(); $('setupPanel').scrollIntoView({ block: 'nearest' }); }
+    $('setupBtn').addEventListener('click', openSetup);
+    $('setupBody').addEventListener('click', function (e) {
+      var b = e.target.closest('#setupNext'); if (!b) return;
+      if (setupStep === 3) { setupStep = 0; renderSetup(); toast('Payouts are set up (demo)'); return; }
+      b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span> Working…';
+      setTimeout(function () {
+        if (setupStep === 2) { var r = document.querySelector('input[name=dest]:checked'); payout = { type: r ? r.value : 'Bank account', last4: '4242' }; }
+        setupStep++; renderSetup(); renderAll();
+      }, 600);
+    });
+    $('cashBtn').addEventListener('click', function () {
+      if (!canCashOut()) { toast('Available at ' + usdShort(CASHOUT_MIN) + ' · ' + usd(CASHOUT_MIN - balance()) + ' to go'); return; }
+      if (!payout) { toast('Set up payouts first'); openSetup(); return; }
+      var amt = balance(); S.cashed += amt;
+      S.cashouts.push({ amt: amt, when: 'Today' });
+      renderAll(); toast(usd(amt) + ' sent by Stripe to your ' + payout.type.toLowerCase() + ' (demo)');
+    });
+
+    renderStep(); renderAll();
+    if (location.hash === '#dashboard') setView('dashboard');
+    else if (location.hash === '#onboard') setView('onboard');
+    window.addEventListener('hashchange', function () {
+      var h = location.hash.slice(1);
+      if (h === 'onboard') { step = 1; renderStep(); }
+      setView(h === 'dashboard' || h === 'onboard' ? h : 'landing');
+    });
+  })();
+  </script>
+</body>
+</html>

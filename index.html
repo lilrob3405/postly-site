@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Postly pays everyday people to share brands on their own accounts, with their own spin and a clear #ad. Brands pay $1.00 per verified post. People earn $0.15.">
+  <title>Postly — Brands pay $1 a post. People earn $0.15.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b; --surface: #131316; --surface-2: #1c1c21; --border: #27272a;
+      --text: #fafafa; --text-muted: #a1a1aa; --accent: #22c55e; --accent-dim: #16a34a;
+      --accent-glow: rgba(34, 197, 94, 0.15); --warn: #fbbf24; --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 440px; margin: 0 auto; padding: 0 16px; }
+    header {
+      position: -webkit-sticky; position: sticky; top: 0; z-index: 50;
+      background: rgba(9,9,11,0.88); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0; padding-top: calc(12px + env(safe-area-inset-top));
+    }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .logo { font-weight: 800; font-size: 22px; letter-spacing: -0.6px; color: var(--text); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    nav { display: flex; gap: 2px; }
+    nav button, nav a {
+      background: transparent; border: none; color: var(--text-muted); font: inherit;
+      font-weight: 600; font-size: 14px; padding: 0 11px; min-height: 44px; border-radius: 10px;
+      cursor: pointer; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    nav button:hover, nav a:hover { color: var(--text); }
+    nav button.active, nav a.active { color: var(--text); background: var(--surface); }
+    nav a.brandlink { color: var(--accent); }
+    :focus-visible { outline: 3px solid #86efac; outline-offset: 2px; border-radius: 10px; }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #000; padding: 10px 14px; border-radius: 10px; font-weight: 700; z-index: 100; }
+    .skip:focus { left: 8px; }
+    .hero { padding: 40px 0 24px; text-align: center; }
+    .hero h1 { font-size: 34px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin-bottom: 12px; }
+    .hero p { color: var(--text-muted); font-size: 16.5px; margin-bottom: 28px; max-width: 340px; margin-left: auto; margin-right: auto; }
+    .btn {
+      background: var(--accent); color: #000; border: none; padding: 15px 28px; min-height: 48px;
+      font: inherit; font-weight: 700; font-size: 16px; border-radius: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-dim); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface); }
+    .btn[aria-disabled="true"], .btn:disabled { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 8px 14px; min-height: 44px; font-size: 14px; border-radius: 10px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 28px 0; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 12px; text-align: center; }
+    .stat .num { font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .stat .label { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .muted { color: var(--text-muted); }
+    .balance-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; gap: 8px; }
+    .balance-amount { font-size: 42px; font-weight: 800; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+    .progress { height: 8px; background: var(--surface-2); border-radius: 4px; margin: 14px 0 10px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #4ade80); width: 0; border-radius: 4px; transition: width .5s; }
+    .feed-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-item .left { display: flex; flex-direction: column; gap: 2px; }
+    .feed-item .platform { font-weight: 600; font-size: 15px; }
+    .feed-item .time { font-size: 13px; color: var(--text-muted); }
+    .amount { font-weight: 700; color: var(--accent); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .apps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; list-style: none; }
+    .app-tile { background: var(--surface-2); border-radius: 14px; padding: 16px 12px; text-align: center; border: 1px solid var(--border); transition: border 0.15s; }
+    .app-tile.connected { border-color: var(--accent); background: var(--accent-glow); }
+    .app-tile .icon { font-size: 28px; margin-bottom: 8px; }
+    .tabs { display: flex; background: var(--surface); border-radius: 14px; padding: 4px; margin: 20px 0; gap: 2px; }
+    .tabs button { flex: 1; background: transparent; border: none; color: var(--text-muted); font: inherit; padding: 0 8px; min-height: 44px; font-weight: 600; font-size: 13.5px; border-radius: 11px; cursor: pointer; }
+    .tabs button.active, .tabs button[aria-selected="true"] { background: var(--surface-2); color: var(--text); }
+    .hidden, [hidden] { display: none !important; }
+    .referral-link { background: var(--surface-2); border: 1px dashed var(--border); border-radius: 14px; padding: 10px 10px 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: ui-monospace, monospace; font-size: 14px; }
+    .referral-link span { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
+    .copy-btn { background: var(--accent); color: #000; border: none; padding: 0 16px; min-height: 44px; font: inherit; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    footer { text-align: center; padding: 48px 0 calc(32px + env(safe-area-inset-bottom)); color: var(--text-muted); font-size: 13px; }
+    footer a { color: var(--text-muted); }
+    .toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--accent); color: #000; padding: 14px 22px; border-radius: 14px; font-weight: 600; opacity: 0; transition: opacity 0.25s; pointer-events: none; box-shadow: 0 8px 30px rgba(0,0,0,0.4); width: max-content; max-width: calc(100vw - 32px); text-align: center; z-index: 60; }
+    .toast.show { opacity: 1; }
+    .price-badge { display: inline-block; background: var(--accent-glow); color: var(--accent); font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .chip.ok { color: var(--accent); background: var(--accent-glow); border-color: rgba(34,197,94,.35); }
+    .note { font-size: 13px; color: var(--text-muted); border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; margin-top: 14px; }
+    .note b { color: var(--text); }
+    #dashboard { padding-top: 16px; }
+    .logo { white-space: nowrap; }
+    @media (max-width: 480px) { .logo .chip { display: none; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+    .container.wide { max-width: 760px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    label, .lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    input[type=text], input[type=number], textarea {
+      width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    input:focus, textarea:focus { outline: 3px solid #86efac; outline-offset: 1px; border-color: var(--accent); }
+    input[type=file] { width: 100%; font: inherit; font-size: 14px; color: var(--text-muted); background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    input[type=file]::file-selector-button { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; margin-right: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    .field { margin-bottom: 18px; }
+    .hint { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .err { font-size: 13px; color: var(--danger); font-weight: 600; margin-top: 6px; }
+    .opt { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; min-height: 48px; cursor: pointer; font-weight: 600; font-size: 14.5px; margin-bottom: 0; }
+    .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-glow); }
+    .opt input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+    .opt:focus-within { outline: 3px solid #86efac; outline-offset: 2px; }
+    fieldset { border: 0; min-width: 0; }
+    .sum { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px; margin-bottom: 14px; }
+    .sum .feed-item { padding: 10px 0; }
+    .sum .total { font-size: 20px; font-weight: 800; }
+    .camp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+    .kv { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .kv div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kv b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kv span { font-size: 12.5px; color: var(--text-muted); }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; padding: 8px 6px; }
+    .tbl td { padding: 12px 6px; border-top: 1px solid var(--border); }
+    .tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+    .topups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .topups .opt { justify-content: center; }
+    .topups .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .topups .opt { position: relative; }
+    .split-bar { display: flex; height: 36px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); font-weight: 700; font-size: 13px; margin: 12px 0 6px; }
+    .split-bar span { display: grid; place-items: center; white-space: nowrap; }
+    .split-bar .u { width: 15%; min-width: 52px; background: var(--accent); color: #000; }
+    .split-bar .p { flex: 1; background: var(--surface-2); color: var(--text-muted); }
+    @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr; } .kv b { font-size: 18px; } .tbl { font-size: 13px; } }
+
+    /* ---- v3 additions ---- */
+    .tabs { overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { font-size: 13px; padding: 0 6px; min-width: 52px; }
+    .tabs .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 3px; border-radius: 999px; background: var(--accent); color: #000; font-size: 11px; line-height: 18px; }
+    .chip.warn { color: var(--warn); background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.35); }
+    .chip.bad { color: var(--danger); background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.35); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .stack > * + * { margin-top: 10px; }
+    h2.sec { font-size: 17px; margin-bottom: 10px; }
+    .small { font-size: 13px; }
+    .empty { text-align: center; padding: 26px 12px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 16px; }
+    .empty .big { font-size: 30px; margin-bottom: 6px; }
+    .empty strong { display: block; color: var(--text); margin-bottom: 4px; }
+    .errbox { border: 1px solid rgba(248,113,113,.45); background: rgba(248,113,113,.08); border-radius: 14px; padding: 14px; }
+    .reason { margin-top: 8px; font-size: 13.5px; background: rgba(248,113,113,.08); border-left: 2px solid var(--danger); padding: 6px 10px; border-radius: 0 8px 8px 0; }
+    .skel { border-radius: 18px; height: 150px; margin-bottom: 16px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+    @keyframes sh { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+    .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; vertical-align: -3px; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .camp-head { display: flex; gap: 12px; align-items: flex-start; }
+    .logo-dot { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--surface-2); border: 1px solid var(--border); }
+    .camp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .checks { list-style: none; display: grid; gap: 8px; margin: 10px 0 14px; }
+    .checks .opt { font-weight: 500; align-items: flex-start; }
+    .checks .opt input { margin-top: 2px; }
+    .caption { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .caption code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+    select { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    input[type=url], input[type=email] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .seg button { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 0 12px; min-height: 40px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { color: #000; background: var(--accent); border-color: var(--accent); }
+    .mini-prog { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+    .mini-prog > div { height: 100%; background: var(--accent); }
+    .app-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .app-tile .btn-sm { margin-top: 6px; width: 100%; }
+    .breakdown .feed-item { padding: 9px 0; font-size: 14.5px; }
+    .breakdown .tot { font-weight: 800; }
+    .stepper { display: flex; gap: 6px; margin: 18px 0 14px; }
+    .stepper span { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); }
+    .stepper span.on { background: var(--accent); }
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 14px; margin-bottom: 10px; }
+    details.faq summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; list-style: none; }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: '+'; margin-left: auto; color: var(--accent); font-size: 20px; }
+    details.faq[open] summary::after { content: '−'; }
+    details.faq p { color: var(--text-muted); font-size: 14px; padding-bottom: 14px; }
+    .rules li { margin: 6px 0 6px 18px; font-size: 14.5px; }
+    .rules b { color: var(--accent); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    a { color: var(--accent); }
+
+    .container.wide { max-width: 760px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+    .two .card { margin-bottom: 0; }
+    .pill-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+    .hero .btn + .btn { margin-left: 8px; }
+    @media (max-width: 480px) { .hero .btn { width: 100%; } .hero .btn + .btn { margin: 10px 0 0; } }
+    section.block { margin-top: 34px; }
+    section.block > h2 { font-size: 22px; letter-spacing: -.5px; margin-bottom: 12px; }
+    .steps { counter-reset: s; list-style: none; display: grid; gap: 12px; }
+    .steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .steps li::before { content: counter(s); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-glow); color: var(--accent); font-weight: 800; }
+    .form-ok { border: 1px solid rgba(34,197,94,.45); background: var(--accent-glow); border-radius: 14px; padding: 14px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--warn); background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.35); padding: 2px 9px; border-radius: 999px; }
+
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="container wide head-row">
+      <a class="logo" href="index.html" aria-label="Postly home">Post<span>ly</span></a>
+      <nav aria-label="Main">
+        <a href="#brands">Brands</a>
+        <a href="#posters">Posters</a>
+        <a href="#faq">FAQ</a>
+        <a class="brandlink" href="#waitlist">Join</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container wide" id="main" tabindex="-1">
+    <section class="hero" aria-label="Postly">
+      <div class="price-badge">Early access · prototype</div>
+      <h1>Real people share brands they like.<br>$1 a post.</h1>
+      <p style="max-width:520px">Postly connects small brands with everyday people who post about them on their own accounts, in their own words, labeled #ad. Brands pay $1.00 per verified post. The person who posts earns $0.15.</p>
+      <a class="btn" href="#waitlist">Join the waitlist</a>
+      <a class="btn btn-outline" href="#how">See how it works</a>
+      <div class="pill-row"><span class="chip ok">#ad on every post</span><span class="chip ok">Own accounts only</span><span class="chip ok">Own spin required</span><span class="chip ok">Pay only for verified posts</span></div>
+    </section>
+
+    <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat"><div class="num">$1.00</div><div class="label">Brand pays per verified post</div></div>
+      <div class="stat"><div class="num">$0.15</div><div class="label">Poster earns per post</div></div>
+      <div class="stat"><div class="num">$5</div><div class="label">Minimum weekly payout</div></div>
+      <div class="stat"><div class="num">100</div><div class="label">Posts in a first test</div></div>
+    </div>
+
+    <section class="block" id="how" aria-labelledby="howh">
+      <h2 id="howh">How it works</h2>
+      <ol class="steps">
+        <li><div><strong>A brand shares a brief</strong><br><span class="muted small">What to show, do's and don'ts, optional clips, and a handle to tag. Minimum campaign: 100 posts ($100).</span></div></li>
+        <li><div><strong>People pick a campaign that fits them</strong><br><span class="muted small">They add their own spin (voice, face, caption or footage) and post it from their own real account, with #ad or the paid-partnership label. Postly never posts for anyone.</span></div></li>
+        <li><div><strong>They paste the link, Postly verifies</strong><br><span class="muted small">We check the post is live and public, labeled, and has the poster's own spin. The brand can review every post too.</span></div></li>
+        <li><div><strong>Brand pays $1.00, poster earns $0.15</strong><br><span class="muted small">Rejected posts cost the brand nothing. Posters are paid every Friday once they have $5.</span></div></li>
+      </ol>
+    </section>
+
+    <section class="block" id="brands" aria-labelledby="bh">
+      <div class="two">
+        <div class="card" id="forbrands">
+          <span class="chip ok">For brands</span>
+          <h2 id="bh" class="sec" style="margin-top:10px">Cheap, honest reach from real people</h2>
+          <ul class="rules">
+            <li><b>$1.00</b> per verified post, nothing for rejected ones</li>
+            <li>Start at <b>100 posts ($100)</b>. Unused budget comes back when you end a campaign</li>
+            <li>Results: posts approved, estimated views, cost per post</li>
+            <li>You can approve or reject each post</li>
+          </ul>
+          <a class="btn btn-outline btn-sm" href="brand.html" style="margin-top:10px">Try the brand demo →</a>
+        </div>
+        <div class="card" id="posters">
+          <span class="chip ok">For posters</span>
+          <h2 class="sec" style="margin-top:10px">Get paid for posting what you'd share anyway</h2>
+          <ul class="rules">
+            <li><b>$0.15</b> for every verified post</li>
+            <li>Paid every Friday at <b>$5</b> or more, by Stripe to a bank or debit card. We pay the fees</li>
+            <li><b>$1</b> welcome bonus at your 20th verified post</li>
+            <li><b>$1</b> for each friend who reaches 50 verified posts</li>
+          </ul>
+          <a class="btn btn-outline btn-sm" href="app.html" style="margin-top:10px">Try the poster demo →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="splith">
+      <div class="card">
+        <h2 class="sec" id="splith">Where a $1.00 post goes</h2>
+        <div class="split-bar" role="img" aria-label="Of each $1.00 post, $0.15 goes to the poster and $0.85 to Postly"><span class="u">$0.15</span><span class="p">$0.85 Postly</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px" class="muted small"><span>Poster</span><span>Verification, payments, card fees, rewards &amp; tooling</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="waitlist" aria-labelledby="wh">
+      <h2 id="wh">Join the waitlist</h2>
+      <p class="muted small" id="demoNote" style="margin:-4px 0 14px"><span class="tag">Demo form</span> Nothing is sent or saved. This is a prototype, so these forms only show you what the real ones will do.</p>
+      <div class="two">
+        <form class="card" id="fBrand" novalidate aria-labelledby="fbh">
+          <h3 id="fbh" style="font-size:17px;margin-bottom:12px">I'm a brand</h3>
+          <div class="field"><label for="bName">Name</label><input type="text" id="bName" autocomplete="name" maxlength="80"><div class="err" id="bNameE" hidden></div></div>
+          <div class="field"><label for="bEmail">Email</label><input type="email" id="bEmail" autocomplete="email" inputmode="email" maxlength="120"><div class="err" id="bEmailE" hidden></div></div>
+          <button type="submit" class="btn" style="width:100%">Join as a brand</button>
+          <div class="form-ok" id="bOk" role="status" hidden style="margin-top:12px"></div>
+        </form>
+        <form class="card" id="fPoster" novalidate aria-labelledby="fph">
+          <h3 id="fph" style="font-size:17px;margin-bottom:12px">I want to post</h3>
+          <div class="field"><label for="pName">Name</label><input type="text" id="pName" autocomplete="name" maxlength="80"><div class="err" id="pNameE" hidden></div></div>
+          <div class="field"><label for="pEmail">Email</label><input type="email" id="pEmail" autocomplete="email" inputmode="email" maxlength="120"><div class="err" id="pEmailE" hidden></div></div>
+          <button type="submit" class="btn" style="width:100%">Join as a poster</button>
+          <div class="form-ok" id="pOk" role="status" hidden style="margin-top:12px"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="fh">
+      <h2 id="fh">Questions</h2>
+      <details class="faq"><summary>What does the #ad rule mean?</summary><p>Every post must be clearly marked as sponsored: put #ad at the start of the caption, or turn on the app's paid-partnership label where it exists. Posts without it are rejected and never paid. This protects posters, brands and the platforms. It's also the law in the US when someone is paid to post.</p></details>
+      <details class="faq"><summary>Does Postly post for people?</summary><p>No. Posters post from their own real accounts, by themselves. Postly checks the finished post and pays for it. Accounts are never shared, bought, or made up.</p></details>
+      <details class="faq"><summary>What does "own spin" mean?</summary><p>The post has to include something of the poster: their voice, face, caption or footage. A brand clip reposted with nothing added is rejected. This keeps posts honest and helps them perform.</p></details>
+      <details class="faq"><summary>How do posters get paid?</summary><p>$0.15 lands in the balance when a post is verified, usually within 24 hours. Every Friday, Postly pays everyone with $5 or more verified, through Stripe, to their bank account or debit card (usually 1 to 3 business days). Stripe checks identity once, on its own page. Postly pays the fees, so posters keep the full $0.15 per post. Pending and rejected posts aren't paid. Bonuses are earned after real posts: $1 at the 20th verified post, and $1 when an invited friend reaches 50. In the first small tests, payouts may go out by PayPal or Venmo by hand instead.</p></details>
+      <details class="faq"><summary>What do brands pay and when?</summary><p>$1.00 per verified post. A campaign starts at 100 posts ($100), funded from a prepaid wallet. Brands can top up by card or by bank transfer (ACH). Bank transfer is cheaper to process, takes a few business days to clear, and the price stays $1.00 a post either way. Brands are charged only for approved posts and can end a campaign any time to get unused budget back.</p></details>
+      <details class="faq"><summary>Will every post get lots of views?</summary><p>No. Views depend on the poster's audience. That's why the brand dashboard shows estimated views and cost per post, and why the first test is small (100 posts) so a brand can see real results before spending more.</p></details>
+      <details class="faq"><summary>Is this live?</summary><p>Not yet. It's an early prototype. The first tests are run by hand with a few brands and friends. Join the waitlist to hear when it opens.</p></details>
+    </section>
+
+    <div class="card" style="margin-top:34px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><strong>Want to see it first?</strong><br><span class="muted small">Both demos use made-up data and nothing is charged or posted.</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline btn-sm" href="brand.html">Brand demo</a><a class="btn btn-outline btn-sm" href="app.html">Poster demo</a></div>
+    </div>
+  </main>
+
+  <footer>
+    Postly • Brands pay $1.00 • Posters earn $0.15 • Clean 15/85 split<br>
+    <span style="display:block;margin-top:6px;">Prototype with sample data · nothing is paid, posted or sent · <a href="app.html">Poster demo</a> · <a href="brand.html">Brand demo</a></span>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+    function $(id) { return document.getElementById(id); }
+    // ===================== WAITLIST SETTINGS (the only thing to edit) =====================
+    // Demo mode (default): leave WAITLIST_URL empty. Nothing is saved or sent.
+    // To collect real signups, paste ONE URL here:
+    //   Formspree: 'https://formspree.io/f/yourFormId'   (free account at formspree.io; it emails you each signup)
+    //   Google Form: the form's response URL, 'https://docs.google.com/forms/d/e/FORM_ID/formResponse',
+    //                and fill GOOGLE_ENTRIES below with the form's entry ids (see site/DEPLOY.md)
+    var WAITLIST_URL = '';
+    var GOOGLE_ENTRIES = { name: 'entry.0000000000', email: 'entry.1111111111', list: '' };  // list is optional
+    // =======================================================================================
+    var LIVE = !!WAITLIST_URL;
+    function sendWaitlist(kind, name, email) {
+      if (!LIVE) return new Promise(function (res) { setTimeout(res, 600); });
+      if (/docs\.google\.com\/forms/.test(WAITLIST_URL)) {
+        var body = new URLSearchParams(); body.set(GOOGLE_ENTRIES.name, name); body.set(GOOGLE_ENTRIES.email, email);
+        if (GOOGLE_ENTRIES.list) body.set(GOOGLE_ENTRIES.list, kind);
+        return fetch(WAITLIST_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+      }
+      return fetch(WAITLIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ name: name, email: email, list: kind }) })
+        .then(function (r) { if (!r.ok) throw new Error('Request failed'); });
+    }
+    if (LIVE) { var dn = $('demoNote'); if (dn) dn.textContent = 'We only use your name and email to tell you about Postly. We never sell or share them.'; }
+    var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    function wire(form, pre, okMsg) {
+      $(form).addEventListener('submit', function (e) {
+        e.preventDefault();
+        var n = $(pre + 'Name').value.trim(), m = $(pre + 'Email').value.trim();
+        var en = $(pre + 'NameE'), em = $(pre + 'EmailE'), ok = $(pre + 'Ok');
+        en.textContent = n ? '' : 'Please enter your name.'; en.hidden = !!n;
+        em.textContent = !m ? 'Please enter your email.' : (EMAIL.test(m) ? '' : 'That email doesn\'t look right.'); em.hidden = !em.textContent;
+        ok.hidden = true;
+        if (!n) { $(pre + 'Name').setAttribute('aria-invalid', 'true'); $(pre + 'Name').focus(); return; } else $(pre + 'Name').removeAttribute('aria-invalid');
+        if (em.textContent) { $(pre + 'Email').setAttribute('aria-invalid', 'true'); $(pre + 'Email').focus(); return; } else $(pre + 'Email').removeAttribute('aria-invalid');
+        var btn = $(form).querySelector('button[type=submit]'), label = btn.textContent;
+        btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span> Joining…';
+        sendWaitlist(pre === 'b' ? 'brand' : 'poster', n, m).then(function () {
+          btn.disabled = false; btn.textContent = label;
+          var first = n.split(/\s+/)[0];
+          ok.innerHTML = '<strong>Thanks, ' + first.replace(/[&<>"']/g, '') + '!</strong><br><span class="small muted">' + okMsg + (LIVE ? '' : ' (Demo only: nothing was saved or sent.)') + '</span>';
+          ok.hidden = false; $(form).reset();
+        }, function () {
+          btn.disabled = false; btn.textContent = label;
+          ok.innerHTML = '<strong>Something went wrong.</strong><br><span class="small muted">Please try again in a minute.</span>';
+          ok.hidden = false;
+        });
+      });
+    }
+    wire('fBrand', 'b', 'You\'re on the brand list. A free 100-post test is the first step.');
+    wire('fPoster', 'p', 'You\'re on the poster list. You\'ll hear when early posting opens.');
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Real people share your brand on their own accounts, with their own spin and a clear #ad. $1.00 per verified post.">
+  <title>Postly for brands — $1 per verified post</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b; --surface: #131316; --surface-2: #1c1c21; --border: #27272a;
+      --text: #fafafa; --text-muted: #a1a1aa; --accent: #22c55e; --accent-dim: #16a34a;
+      --accent-glow: rgba(34, 197, 94, 0.15); --warn: #fbbf24; --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 440px; margin: 0 auto; padding: 0 16px; }
+    header {
+      position: -webkit-sticky; position: sticky; top: 0; z-index: 50;
+      background: rgba(9,9,11,0.88); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0; padding-top: calc(12px + env(safe-area-inset-top));
+    }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .logo { font-weight: 800; font-size: 22px; letter-spacing: -0.6px; color: var(--text); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    nav { display: flex; gap: 2px; }
+    nav button, nav a {
+      background: transparent; border: none; color: var(--text-muted); font: inherit;
+      font-weight: 600; font-size: 14px; padding: 0 11px; min-height: 44px; border-radius: 10px;
+      cursor: pointer; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    nav button:hover, nav a:hover { color: var(--text); }
+    nav button.active, nav a.active { color: var(--text); background: var(--surface); }
+    nav a.brandlink { color: var(--accent); }
+    :focus-visible { outline: 3px solid #86efac; outline-offset: 2px; border-radius: 10px; }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #000; padding: 10px 14px; border-radius: 10px; font-weight: 700; z-index: 100; }
+    .skip:focus { left: 8px; }
+    .hero { padding: 40px 0 24px; text-align: center; }
+    .hero h1 { font-size: 34px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin-bottom: 12px; }
+    .hero p { color: var(--text-muted); font-size: 16.5px; margin-bottom: 28px; max-width: 340px; margin-left: auto; margin-right: auto; }
+    .btn {
+      background: var(--accent); color: #000; border: none; padding: 15px 28px; min-height: 48px;
+      font: inherit; font-weight: 700; font-size: 16px; border-radius: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-dim); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface); }
+    .btn[aria-disabled="true"], .btn:disabled { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 8px 14px; min-height: 44px; font-size: 14px; border-radius: 10px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 28px 0; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 12px; text-align: center; }
+    .stat .num { font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .stat .label { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .muted { color: var(--text-muted); }
+    .balance-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; gap: 8px; }
+    .balance-amount { font-size: 42px; font-weight: 800; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+    .progress { height: 8px; background: var(--surface-2); border-radius: 4px; margin: 14px 0 10px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #4ade80); width: 0; border-radius: 4px; transition: width .5s; }
+    .feed-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-item .left { display: flex; flex-direction: column; gap: 2px; }
+    .feed-item .platform { font-weight: 600; font-size: 15px; }
+    .feed-item .time { font-size: 13px; color: var(--text-muted); }
+    .amount { font-weight: 700; color: var(--accent); font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .apps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; list-style: none; }
+    .app-tile { background: var(--surface-2); border-radius: 14px; padding: 16px 12px; text-align: center; border: 1px solid var(--border); transition: border 0.15s; }
+    .app-tile.connected { border-color: var(--accent); background: var(--accent-glow); }
+    .app-tile .icon { font-size: 28px; margin-bottom: 8px; }
+    .tabs { display: flex; background: var(--surface); border-radius: 14px; padding: 4px; margin: 20px 0; gap: 2px; }
+    .tabs button { flex: 1; background: transparent; border: none; color: var(--text-muted); font: inherit; padding: 0 8px; min-height: 44px; font-weight: 600; font-size: 13.5px; border-radius: 11px; cursor: pointer; }
+    .tabs button.active, .tabs button[aria-selected="true"] { background: var(--surface-2); color: var(--text); }
+    .hidden, [hidden] { display: none !important; }
+    .referral-link { background: var(--surface-2); border: 1px dashed var(--border); border-radius: 14px; padding: 10px 10px 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: ui-monospace, monospace; font-size: 14px; }
+    .referral-link span { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
+    .copy-btn { background: var(--accent); color: #000; border: none; padding: 0 16px; min-height: 44px; font: inherit; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    footer { text-align: center; padding: 48px 0 calc(32px + env(safe-area-inset-bottom)); color: var(--text-muted); font-size: 13px; }
+    footer a { color: var(--text-muted); }
+    .toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--accent); color: #000; padding: 14px 22px; border-radius: 14px; font-weight: 600; opacity: 0; transition: opacity 0.25s; pointer-events: none; box-shadow: 0 8px 30px rgba(0,0,0,0.4); width: max-content; max-width: calc(100vw - 32px); text-align: center; z-index: 60; }
+    .toast.show { opacity: 1; }
+    .price-badge { display: inline-block; background: var(--accent-glow); color: var(--accent); font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .chip.ok { color: var(--accent); background: var(--accent-glow); border-color: rgba(34,197,94,.35); }
+    .note { font-size: 13px; color: var(--text-muted); border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; margin-top: 14px; }
+    .note b { color: var(--text); }
+    #dashboard { padding-top: 16px; }
+    .logo { white-space: nowrap; }
+    @media (max-width: 480px) { .logo .chip { display: none; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+    .container.wide { max-width: 760px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    label, .lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    input[type=text], input[type=number], textarea {
+      width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    input:focus, textarea:focus { outline: 3px solid #86efac; outline-offset: 1px; border-color: var(--accent); }
+    input[type=file] { width: 100%; font: inherit; font-size: 14px; color: var(--text-muted); background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    input[type=file]::file-selector-button { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; margin-right: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    .field { margin-bottom: 18px; }
+    .hint { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .err { font-size: 13px; color: var(--danger); font-weight: 600; margin-top: 6px; }
+    .opt { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; min-height: 48px; cursor: pointer; font-weight: 600; font-size: 14.5px; margin-bottom: 0; }
+    .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-glow); }
+    .opt input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+    .opt:focus-within { outline: 3px solid #86efac; outline-offset: 2px; }
+    fieldset { border: 0; min-width: 0; }
+    .sum { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px; margin-bottom: 14px; }
+    .sum .feed-item { padding: 10px 0; }
+    .sum .total { font-size: 20px; font-weight: 800; }
+    .camp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+    .kv { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .kv div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kv b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kv span { font-size: 12.5px; color: var(--text-muted); }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; padding: 8px 6px; }
+    .tbl td { padding: 12px 6px; border-top: 1px solid var(--border); }
+    .tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+    .topups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .topups .opt { justify-content: center; }
+    .topups .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .topups .opt { position: relative; }
+    .split-bar { display: flex; height: 36px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); font-weight: 700; font-size: 13px; margin: 12px 0 6px; }
+    .split-bar span { display: grid; place-items: center; white-space: nowrap; }
+    .split-bar .u { width: 15%; min-width: 52px; background: var(--accent); color: #000; }
+    .split-bar .p { flex: 1; background: var(--surface-2); color: var(--text-muted); }
+    @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr; } .kv b { font-size: 18px; } .tbl { font-size: 13px; } }
+
+    /* ---- v3 additions ---- */
+    .tabs { overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { font-size: 13px; padding: 0 6px; min-width: 52px; white-space: nowrap; flex: 1 0 auto; }
+    .tabs .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 3px; border-radius: 999px; background: var(--accent); color: #000; font-size: 11px; line-height: 18px; }
+    .chip.warn { color: var(--warn); background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.35); }
+    .chip.bad { color: var(--danger); background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.35); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .stack > * + * { margin-top: 10px; }
+    h2.sec { font-size: 17px; margin-bottom: 10px; }
+    .small { font-size: 13px; }
+    .empty { text-align: center; padding: 26px 12px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 16px; }
+    .empty .big { font-size: 30px; margin-bottom: 6px; }
+    .empty strong { display: block; color: var(--text); margin-bottom: 4px; }
+    .errbox { border: 1px solid rgba(248,113,113,.45); background: rgba(248,113,113,.08); border-radius: 14px; padding: 14px; }
+    .reason { margin-top: 8px; font-size: 13.5px; background: rgba(248,113,113,.08); border-left: 2px solid var(--danger); padding: 6px 10px; border-radius: 0 8px 8px 0; }
+    .skel { border-radius: 18px; height: 150px; margin-bottom: 16px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+    @keyframes sh { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+    .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; vertical-align: -3px; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .camp-head { display: flex; gap: 12px; align-items: flex-start; }
+    .logo-dot { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--surface-2); border: 1px solid var(--border); }
+    .camp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .checks { list-style: none; display: grid; gap: 8px; margin: 10px 0 14px; }
+    .checks .opt { font-weight: 500; align-items: flex-start; }
+    .checks .opt input { margin-top: 2px; }
+    .caption { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .caption code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+    select { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    input[type=url], input[type=email] { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 48px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .seg button { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 0 12px; min-height: 40px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { color: #000; background: var(--accent); border-color: var(--accent); }
+    .mini-prog { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+    .mini-prog > div { height: 100%; background: var(--accent); }
+    .app-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .app-tile .btn-sm { margin-top: 6px; width: 100%; }
+    .breakdown .feed-item { padding: 9px 0; font-size: 14.5px; }
+    .breakdown .tot { font-weight: 800; }
+    .stepper { display: flex; gap: 6px; margin: 18px 0 14px; }
+    .stepper span { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); }
+    .stepper span.on { background: var(--accent); }
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 14px; margin-bottom: 10px; }
+    details.faq summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; list-style: none; }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: '+'; margin-left: auto; color: var(--accent); font-size: 20px; }
+    details.faq[open] summary::after { content: '−'; }
+    details.faq p { color: var(--text-muted); font-size: 14px; padding-bottom: 14px; }
+    .rules li { margin: 6px 0 6px 18px; font-size: 14.5px; }
+    .rules b { color: var(--accent); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    a { color: var(--accent); }
+
+    .bars { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 8px 4px 0; border-bottom: 1px solid var(--border); }
+    .bars .b { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+    .bars .b i { display: block; width: 100%; max-width: 46px; background: linear-gradient(180deg, #4ade80, var(--accent)); border-radius: 6px 6px 2px 2px; min-height: 2px; transition: height .4s; }
+    .bars .b span { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .bars-x { display: flex; gap: 8px; padding: 6px 4px 0; }
+    .bars-x span { flex: 1; text-align: center; font-size: 11.5px; color: var(--text-muted); }
+    .drop { border: 2px dashed var(--border); border-radius: 14px; padding: 22px 14px; text-align: center; background: var(--surface-2); cursor: pointer; transition: border-color .15s, background .15s; }
+    .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-glow); }
+    .drop .big { font-size: 28px; }
+    .files { list-style: none; margin-top: 10px; display: grid; gap: 8px; }
+    .files li { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 6px 6px 6px 12px; font-size: 14px; }
+    .files li span { overflow-wrap: anywhere; }
+    .qcard { padding: 12px 14px; margin-bottom: 10px; }
+    .qcard .row { align-items: baseline; }
+    .qlink { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qchecks { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 8px; }
+    .qchecks .good { color: var(--accent); } .qchecks .badtxt { color: var(--danger); font-weight: 600; }
+    .qact { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+    .qact select { min-height: 44px; padding: 8px 10px; font-size: 14px; }
+    .qact .btn-sm { padding: 8px 12px; white-space: nowrap; }
+    @media (max-width: 480px) { .qact { grid-template-columns: 1fr 1fr; } .qact select { grid-column: 1 / -1; } .qcard .row { flex-direction: column; align-items: flex-start; gap: 0; } }
+    .q-checks { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .actions .btn-sm { flex: 1 1 auto; }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid rgba(248,113,113,.5); }
+    .btn-danger:hover { background: rgba(248,113,113,.1); }
+    .guide { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .guide { grid-template-columns: 1fr; } }
+    .topups { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 480px) { .topups { grid-template-columns: repeat(2, 1fr); } }
+
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="container wide head-row">
+      <a class="logo" href="brand.html" aria-label="Postly for brands home">Post<span>ly</span> <span class="chip" style="vertical-align:middle;margin-left:4px;color:var(--text-muted)">Brands</span></a>
+      <nav aria-label="Main">
+        <button type="button" class="active" data-view="landing" aria-current="page">Home</button>
+        <button type="button" data-view="dashboard">Dashboard</button>
+        <a class="brandlink" href="app.html">For posters</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container wide" id="main" tabindex="-1">
+    <!-- ============ Landing ============ -->
+    <section id="landing" aria-label="Postly for brands">
+      <div class="hero">
+        <div class="price-badge">$1.00 per verified post</div>
+        <h1>Real people. Their own spin.<br>$1 a post.</h1>
+        <p>Share a brief and a few clips. Everyday people put their own take on it and post it from their own accounts, labeled #ad. You pay only for posts we verify.</p>
+        <button type="button" class="btn" data-go="new">Start a campaign →</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">$1.00</div><div class="label">You pay per verified post</div></div>
+        <div class="stat"><div class="num">$0.15</div><div class="label">Poster earns per post</div></div>
+        <div class="stat"><div class="num">100</div><div class="label">Minimum posts ($100)</div></div>
+        <div class="stat"><div class="num">$0</div><div class="label">For rejected posts</div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec">How it works</h2>
+        <div class="feed-item"><div><strong>1. Brief and clips</strong><br><span class="muted small">Say what to show, your do's and don'ts, and add optional clips</span></div><span class="amount">Free</span></div>
+        <div class="feed-item"><div><strong>2. Pick how many posts</strong><br><span class="muted small">Budget = posts × $1.00. Minimum 100 posts ($100)</span></div><span class="amount">$1.00</span></div>
+        <div class="feed-item"><div><strong>3. People post, we verify</strong><br><span class="muted small">We check the #ad label and the poster's own spin. You can review every post too</span></div><span>✓</span></div>
+        <div class="feed-item"><div><strong>4. Track results</strong><br><span class="muted small">Approved posts, estimated views and spend, day by day</span></div><span>Live</span></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec">Where your $1.00 goes</h2>
+        <div class="split-bar" role="img" aria-label="Of each $1.00 post, $0.15 goes to the poster and $0.85 to Postly"><span class="u">$0.15</span><span class="p">$0.85 Postly</span></div>
+        <div style="display:flex;justify-content:space-between;" class="muted small"><span>Poster</span><span>Verification, payments, card fees, rewards &amp; tooling</span></div>
+      </div>
+
+      <div class="card" id="compliance">
+        <h2 class="sec">Built to stay within platform rules</h2>
+        <ul class="rules">
+          <li>Every post is labeled <b>#ad</b> or uses the platform's paid-partnership label</li>
+          <li>Posters post from their <b>own real accounts</b>. Postly never posts on anyone's behalf</li>
+          <li>Each post needs the poster's <b>own spin</b>: their voice, face, caption or footage</li>
+          <li>You pay only for posts that pass verification</li>
+        </ul>
+      </div>
+
+      <div style="text-align:center; margin:30px 0 10px;">
+        <button type="button" class="btn" data-go="new">Build a campaign</button>
+      </div>
+    </section>
+
+    <!-- ============ Dashboard ============ -->
+    <section id="dashboard" class="hidden" aria-label="Brand dashboard">
+      <div class="card" style="margin-top:20px">
+        <div class="balance-header">
+          <div>
+            <div class="muted" style="font-size:14px;" id="balLabel">Wallet balance</div>
+            <div class="balance-amount" id="balAmt">$0.00</div>
+          </div>
+          <div style="text-align:right; font-size:14px;" class="muted" id="resv"></div>
+        </div>
+        <div class="small muted">Sample brand: <strong style="color:var(--text)">Demo Brand Co.</strong> · fake data, nothing is charged</div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Brand sections">
+        <button type="button" role="tab" id="t-over" aria-controls="tab-over" aria-selected="true" class="active" data-tab="over">Results</button>
+        <button type="button" role="tab" id="t-camps" aria-controls="tab-camps" aria-selected="false" tabindex="-1" data-tab="camps">Campaigns</button>
+        <button type="button" role="tab" id="t-review" aria-controls="tab-review" aria-selected="false" tabindex="-1" data-tab="review">Review</button>
+        <button type="button" role="tab" id="t-new" aria-controls="tab-new" aria-selected="false" tabindex="-1" data-tab="new">New</button>
+        <button type="button" role="tab" id="t-bill" aria-controls="tab-bill" aria-selected="false" tabindex="-1" data-tab="bill">Billing</button>
+      </div>
+
+      <!-- Results -->
+      <div id="tab-over" role="tabpanel" aria-labelledby="t-over" tabindex="0">
+        <div class="stats" style="grid-template-columns:repeat(2,1fr);margin-top:0">
+          <div class="stat"><div class="num" id="mPosts">0</div><div class="label">Posts approved</div></div>
+          <div class="stat"><div class="num" id="mReach">0</div><div class="label">Est. views (sample)</div></div>
+          <div class="stat"><div class="num" id="mCpp">$1.00</div><div class="label">Cost per approved post</div></div>
+          <div class="stat"><div class="num" id="mSpend">$0</div><div class="label" id="mSpendL">Spent</div></div>
+        </div>
+        <div class="card">
+          <div class="row"><h2 class="sec" style="margin:0">Approved posts, last 7 days</h2><span class="small muted" id="chartTotal"></span></div>
+          <div class="bars" id="chart" role="img" aria-label=""></div>
+          <div class="bars-x" id="chartX" aria-hidden="true"></div>
+          <p class="hint" id="cpmLine"></p>
+        </div>
+        <div class="card">
+          <h2 class="sec">By campaign</h2>
+          <div class="scroll" style="overflow-x:auto"><table class="tbl"><caption class="sr-only">Results by campaign</caption>
+            <thead><tr><th scope="col">Campaign</th><th scope="col" class="r">Approved</th><th scope="col" class="r">Est. views</th><th scope="col" class="r">Spend</th></tr></thead>
+            <tbody id="resTbl"></tbody></table></div>
+        </div>
+        <p class="hint" style="text-align:center">Views are estimates from sample data. Rejected posts are never charged.</p>
+      </div>
+
+      <!-- Campaigns -->
+      <div id="tab-camps" role="tabpanel" aria-labelledby="t-camps" tabindex="0" class="hidden">
+        <div id="campList"></div>
+      </div>
+
+      <!-- Review queue -->
+      <div id="tab-review" role="tabpanel" aria-labelledby="t-review" tabindex="0" class="hidden">
+        <div class="card">
+          <h2 class="sec">Review queue</h2>
+          <p class="muted small">Postly already checked each post for the #ad label and the poster's own spin. Approving charges $1.00 from the campaign budget; rejecting costs nothing. Posts you don't review within 72 hours are approved if they passed our checks.</p>
+          <div class="actions"><button type="button" class="btn btn-sm" id="approveAll">Approve all that passed checks</button></div>
+        </div>
+        <div id="queue" aria-live="polite"></div>
+      </div>
+
+      <!-- New campaign -->
+      <div id="tab-new" role="tabpanel" aria-labelledby="t-new" tabindex="0" class="hidden">
+        <form class="card" id="form" novalidate>
+          <h2 class="sec">Campaign builder</h2>
+          <div class="field"><label for="cName">Campaign name</label>
+            <input type="text" id="cName" maxlength="60" placeholder="e.g. FocusFlow launch" autocomplete="off"><div class="err" id="eName" hidden></div></div>
+          <div class="field"><label for="cBrief">Brief: what should people show or say?</label>
+            <textarea id="cBrief" maxlength="400" placeholder="e.g. Show 10–30 seconds of how you study with FocusFlow and say one honest thing you like."></textarea>
+            <div class="hint"><span id="briefCount">0</span> / 400</div><div class="err" id="eContent" hidden></div></div>
+          <div class="guide">
+            <div class="field"><label for="cDo">Do's</label><textarea id="cDo" maxlength="200" style="min-height:80px" placeholder="e.g. Real desk, your voice, your opinion"></textarea></div>
+            <div class="field"><label for="cDont">Don'ts</label><textarea id="cDont" maxlength="200" style="min-height:80px" placeholder="e.g. No medical claims, no competitor names"></textarea></div>
+          </div>
+          <div class="field"><label for="cTag">Brand handle to tag</label><input type="text" id="cTag" maxlength="31" placeholder="@yourbrand" autocomplete="off"><div class="hint">Shown in the poster's caption starter, right after #ad.</div><div class="err" id="eTag" hidden></div></div>
+          <div class="field">
+            <span class="lbl" id="upLbl">Clips and images (optional, up to 5)</span>
+            <div class="drop" id="drop" role="button" tabindex="0" aria-labelledby="upLbl" aria-describedby="upHint">
+              <div class="big" aria-hidden="true">⬆️</div>
+              <strong>Drop files here or choose files</strong>
+              <div class="hint" id="upHint">Video or image, up to 200 MB each. Files stay in your browser in this demo.</div>
+            </div>
+            <input type="file" id="cFile" accept="video/*,image/*" multiple hidden>
+            <ul class="files" id="fileList"></ul>
+            <div class="err" id="eFile" hidden></div>
+          </div>
+          <fieldset class="field"><legend class="lbl">Platforms</legend>
+            <div class="grid2" id="plats">
+              <label class="opt"><input type="checkbox" name="plat" value="TikTok" checked> 🎵 TikTok</label>
+              <label class="opt"><input type="checkbox" name="plat" value="Instagram" checked> 📸 Instagram</label>
+              <label class="opt"><input type="checkbox" name="plat" value="YouTube"> ▶️ YouTube</label>
+              <label class="opt"><input type="checkbox" name="plat" value="Facebook"> 📘 Facebook</label>
+            </div><div class="err" id="ePlat" hidden></div></fieldset>
+          <div class="field"><label for="cPosts">Number of posts</label>
+            <input type="number" id="cPosts" min="100" max="10000" step="1" value="100" inputmode="numeric">
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" role="group" aria-label="Quick amounts">
+              <button type="button" class="btn btn-outline btn-sm" data-n="100">100</button>
+              <button type="button" class="btn btn-outline btn-sm" data-n="250">250</button>
+              <button type="button" class="btn btn-outline btn-sm" data-n="500">500</button>
+              <button type="button" class="btn btn-outline btn-sm" data-n="1000">1,000</button>
+            </div>
+            <div class="hint">100 to 10,000 posts. Minimum campaign is $100.</div><div class="err" id="ePosts" hidden></div></div>
+
+          <h3 style="font-size:15px;margin-bottom:8px">Summary</h3>
+          <div class="sum" aria-live="polite">
+            <div class="feed-item"><span>Posts × <span id="sPrice">$1.00</span></span><span id="sPosts">$100.00</span></div>
+            <div class="feed-item"><span>Posters earn <span class="muted">($0.15 each)</span></span><span id="sPosters" class="amount">$15.00</span></div>
+            <div class="feed-item"><span>Postly keeps <span class="muted">($0.85 each)</span></span><span id="sPostly">$85.00</span></div>
+            <div class="feed-item"><strong>Budget</strong><span class="total" id="sBudget">$100.00</span></div>
+          </div>
+          <p class="hint" style="margin:-6px 0 14px">You're charged only for approved posts. End a campaign any time to get unused budget back in your wallet.</p>
+          <label class="opt" style="margin-bottom:6px"><input type="checkbox" id="cRights"> I own or have rights to this content</label>
+          <div class="err" id="eRights" hidden></div>
+          <label class="opt" style="margin:8px 0 6px"><input type="checkbox" id="cAd"> I understand every post is labeled #ad and posters add their own spin</label>
+          <div class="err" id="eAd" hidden></div>
+          <button type="submit" class="btn" style="width:100%;margin-top:10px" id="launchBtn">Launch campaign (demo)</button>
+          <div class="err" id="eFund" hidden style="text-align:center;margin-top:10px"></div>
+        </form>
+      </div>
+
+      <!-- Billing -->
+      <div id="tab-bill" role="tabpanel" aria-labelledby="t-bill" tabindex="0" class="hidden">
+        <div class="card">
+          <h2 class="sec" style="margin-bottom:6px">Top up</h2>
+          <p class="muted small" style="margin-bottom:14px">Demo only. No card or bank details are collected and nothing is charged. Minimum top-up is $100. Pay by card or by bank transfer (ACH).</p>
+          <fieldset><legend class="lbl">Amount</legend>
+            <div class="topups">
+              <label class="opt"><input type="radio" name="amt" value="10000"> $100</label>
+              <label class="opt"><input type="radio" name="amt" value="25000" checked> $250</label>
+              <label class="opt"><input type="radio" name="amt" value="50000"> $500</label>
+              <label class="opt"><input type="radio" name="amt" value="100000"> $1,000</label>
+            </div></fieldset>
+          <fieldset style="margin-top:14px"><legend class="lbl">Pay with</legend>
+            <div class="topups" style="grid-template-columns:1fr 1fr">
+              <label class="opt"><input type="radio" name="pm" value="card" checked> Card</label>
+              <label class="opt"><input type="radio" name="pm" value="ach"> Bank transfer <span class="chip ok" style="margin-left:6px">Cheaper</span></label>
+            </div></fieldset>
+          <p class="hint" id="feeLine" aria-live="polite"></p>
+          <button type="button" class="btn" id="topBtn" style="width:100%;margin-top:14px">Top up $250.00 (demo)</button>
+          <div class="feed-item" id="achPend" hidden style="margin-top:12px"><div><strong>Bank transfer in progress</strong><br><span class="muted small" id="achPendTxt"></span></div><button type="button" class="btn btn-sm btn-outline" id="achClear">Clear it (demo)</button></div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-bottom:6px">Refund wallet balance</h2>
+          <p class="muted small" style="margin-bottom:12px">Money in your wallet that isn't reserved for a campaign can go back to the card or bank account you paid with. Mocked in this prototype.</p>
+          <button type="button" class="btn btn-outline" id="refundBtn" style="width:100%">Refund wallet (demo)</button>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-bottom:6px">Activity</h2>
+          <div class="scroll" style="overflow-x:auto"><table class="tbl"><caption class="sr-only">Billing activity</caption>
+            <thead><tr><th scope="col">Date</th><th scope="col">Item</th><th scope="col" class="r">Amount</th></tr></thead>
+            <tbody id="txns"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Postly for brands • You pay $1.00 per post • Posters earn $0.15 • Clean 15/85 split<br>
+    <span style="display:block;margin-top:6px;">Prototype with fake sample data · nothing is charged or posted · <a href="app.html">For posters</a> · <a href="index.html">About Postly</a></span>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    var PRICE = 100, PAY = 15, MIN_POSTS = 100, MAX_POSTS = 10000, MIN_TOPUP = 10000, MAX_FILES = 5, MAX_MB = 200;
+    function $(id) { return document.getElementById(id); }
+    function usd(c) { return (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function num(n) { return Math.round(n).toLocaleString('en-US'); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+    var toastTimer;
+    function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+    var params = new URLSearchParams(location.search);
+    var isNew = params.get('demo') === 'new';
+
+    // ---- Fake state ----
+    var wallet = isNew ? 0 : 25000;
+    var nextId = 3, qid = 100;
+    var camps = isNew ? [] : [
+      { id: 1, name: 'FocusFlow launch', posts: 500, approved: 312, views: 148900, plats: ['TikTok', 'Instagram', 'YouTube'], status: 'Live', refunded: 0 },
+      { id: 2, name: 'Sample Oat Drink — spring', posts: 200, approved: 200, views: 91200, plats: ['Instagram', 'Facebook'], status: 'Done', refunded: 0 }
+    ];
+    var days = ['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Today'];
+    var daily = isNew ? [0, 0, 0, 0, 0, 0, 0] : [31, 44, 52, 38, 61, 47, 9];
+    var HANDLES = ['@maya.makes', '@jordanlifts', '@studywithsam', '@deskdiaries', '@coffee.and.code', '@runwithrae', '@theplannerkid', '@quietmornings'];
+    var SPINS = ['Voice-over', 'Own footage', 'Face on camera', 'Own caption', 'Reaction'];
+    var queue = [];
+    function addSubs(c, n) {
+      for (var i = 0; i < n; i++) {
+        var plat = c.plats[(qid + i) % c.plats.length], k = qid++;
+        var noAd = k % 7 === 3;
+        queue.push({ id: k, camp: c.id, plat: plat, handle: HANDLES[k % HANDLES.length], spin: SPINS[k % SPINS.length], ad: !noAd, views: 220 + (k * 37) % 900, url: 'https://' + { TikTok: 'www.tiktok.com/@creator/video/', Instagram: 'www.instagram.com/reel/', YouTube: 'youtube.com/shorts/', Facebook: 'www.facebook.com/reel/' }[plat] + (7000 + k) });
+      }
+    }
+    if (!isNew) addSubs(camps[0], 6);
+    var txns = isNew ? [] : [
+      { d: 'Dec 8', t: 'Top up (demo)', c: 50000 },
+      { d: 'Dec 8', t: 'Reserved: FocusFlow launch', c: -50000 },
+      { d: 'Dec 2', t: 'Top up (demo)', c: 45000 },
+      { d: 'Dec 2', t: 'Reserved: Sample Oat Drink', c: -20000 }
+    ];
+
+    function pendingFor(c) { return queue.filter(function (q) { return q.camp === c.id; }).length; }
+    function spend(c) { return c.approved * PRICE; }
+    function budget(c) { return c.posts * PRICE; }
+    function open(c) { return c.posts - c.approved - pendingFor(c); }
+    function reserved() { return camps.reduce(function (s, c) { return s + (budget(c) - spend(c)); }, 0); }
+    function campById(id) { return camps.filter(function (x) { return x.id === id; })[0]; }
+    function chipFor(s) { return '<span class="chip ' + (s === 'Live' ? 'ok' : s === 'Paused' ? 'warn' : '') + '">' + s + '</span>'; }
+    function emptyBox(icon, title, text, btn) { return '<div class="empty"><div class="big" aria-hidden="true">' + icon + '</div><strong>' + esc(title) + '</strong>' + esc(text) + (btn ? '<div style="margin-top:12px">' + btn + '</div>' : '') + '</div>'; }
+
+    // ---- Render ----
+    function render() {
+      $('balAmt').textContent = usd(wallet);
+      $('resv').textContent = usd(reserved()) + ' reserved in campaigns';
+      var P = 0, R = 0, S = 0, B = 0;
+      camps.forEach(function (c) { P += c.approved; R += c.views; S += spend(c); B += budget(c); });
+      $('mPosts').textContent = num(P); $('mReach').textContent = num(R);
+      $('mCpp').textContent = usd(PRICE);
+      $('mSpend').textContent = usd(S); $('mSpendL').textContent = 'Spent of ' + usd(B) + ' budget';
+      var max = Math.max.apply(null, daily.concat([1])), tot = daily.reduce(function (a, b) { return a + b; }, 0);
+      $('chart').innerHTML = daily.map(function (v) { return '<div class="b"><span>' + v + '</span><i style="height:' + (v / max * 85).toFixed(1) + '%"></i></div>'; }).join('');
+      $('chartX').innerHTML = days.map(function (d) { return '<span>' + d + '</span>'; }).join('');
+      $('chart').setAttribute('aria-label', 'Approved posts per day: ' + days.map(function (d, i) { return d + ' ' + daily[i]; }).join(', '));
+      $('chartTotal').textContent = num(tot) + ' this week';
+      $('cpmLine').textContent = R ? 'About ' + usd(S / R * 1000) + ' per 1,000 estimated views · ' + num(R / Math.max(P, 1)) + ' est. views per post' : 'Results appear here once posts are approved.';
+      $('resTbl').innerHTML = camps.length ? camps.map(function (c) { return '<tr><td>' + esc(c.name) + ' ' + chipFor(c.status) + '</td><td class="r">' + num(c.approved) + ' / ' + num(c.posts) + '</td><td class="r">' + num(c.views) + '</td><td class="r">' + usd(spend(c)) + '</td></tr>'; }).join('') :
+        '<tr><td colspan="4" class="muted" style="text-align:center">No campaigns yet</td></tr>';
+      renderCamps(); renderQueue(); renderTxns();
+      var n = queue.length; $('t-review').innerHTML = 'Review' + (n ? '<span class="count" aria-label="' + n + ' waiting">' + n + '</span>' : '');
+    }
+    function renderCamps() {
+      if (!camps.length) { $('campList').innerHTML = emptyBox('🚀', 'No campaigns yet', 'Build your first one. Minimum is 100 posts ($100).', '<button type="button" class="btn btn-sm" data-jump="new">Build a campaign</button>'); return; }
+      $('campList').innerHTML = camps.map(function (c) {
+        var pct = c.posts ? c.approved / c.posts * 100 : 0, pend = pendingFor(c), left = open(c);
+        var h = '<article class="card" aria-labelledby="cn' + c.id + '"><div class="camp-top"><h3 id="cn' + c.id + '" style="font-size:16px">' + esc(c.name) + '</h3>' + chipFor(c.status) + '</div>' +
+          '<div class="muted small">' + esc(c.plats.join(' · ')) + '</div>' +
+          '<div class="progress" role="progressbar" aria-label="Posts approved for ' + esc(c.name) + '" aria-valuemin="0" aria-valuemax="' + c.posts + '" aria-valuenow="' + c.approved + '"><div class="progress-bar" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+          '<div class="kv"><div><b>' + num(c.approved) + ' / ' + num(c.posts) + '</b><span>Posts approved</span></div><div><b>' + num(c.views) + '</b><span>Est. views</span></div>' +
+          '<div><b>' + usd(PRICE) + '</b><span>Cost per approved post</span></div><div><b>' + usd(spend(c)) + ' / ' + usd(budget(c)) + '</b><span>Spend vs budget</span></div></div>' +
+          '<div class="muted small">Posters earned ' + usd(c.approved * PAY) + ' · ' + pend + ' waiting for review · ' + num(Math.max(left, 0)) + ' open slots' + (c.refunded ? ' · ' + usd(c.refunded) + ' refunded to wallet' : '') + '</div>';
+        var a = '';
+        if (c.status === 'Live') a += '<button type="button" class="btn btn-outline btn-sm" data-pause="' + c.id + '">Pause</button>' + '<button type="button" class="btn btn-outline btn-sm" data-sim="' + c.id + '"' + (left > 0 ? '' : ' disabled') + '>Demo: 5 new submissions</button>';
+        if (c.status === 'Paused') a += '<button type="button" class="btn btn-sm" data-resume="' + c.id + '">Resume</button>';
+        if (c.status === 'Live' || c.status === 'Paused') a += '<button type="button" class="btn btn-danger btn-sm" data-end="' + c.id + '">End &amp; refund ' + usd(Math.max(left, 0) * PRICE) + '</button>';
+        if (pend) a += '<button type="button" class="btn btn-outline btn-sm" data-jump="review">Review ' + pend + '</button>';
+        if (c.status === 'Paused') h += '<p class="note"><b>Paused.</b> No new posts can be submitted. Posts already submitted can still be reviewed.</p>';
+        return h + (a ? '<div class="actions">' + a + '</div>' : '') + '</article>';
+      }).join('');
+    }
+    function renderQueue() {
+      $('approveAll').disabled = !queue.some(function (q) { return q.ad; });
+      if (!queue.length) { $('queue').innerHTML = emptyBox('✅', 'All caught up', 'New submissions show up here as posters post.'); return; }
+      $('queue').innerHTML = queue.map(function (q) {
+        var c = campById(q.camp);
+        return '<article class="card qcard" id="q' + q.id + '" aria-labelledby="qh' + q.id + '"><div class="row"><strong id="qh' + q.id + '">' + esc(q.handle) + ' · ' + q.plat + '</strong><span class="small muted">' + esc(c ? c.name : '') + '</span></div>' +
+          '<div class="qlink small"><a href="#" data-link="' + q.id + '">' + esc(q.url.replace(/^https?:\/\/(www\.)?/, '')) + '</a></div>' +
+          '<div class="qchecks small"><span class="' + (q.ad ? 'good' : 'badtxt') + '">' + (q.ad ? '✓ #ad label found' : '✗ No #ad label found') + '</span><span class="good">✓ Own spin: ' + esc(q.spin) + '</span><span class="good">✓ Public</span><span class="muted">~' + num(q.views) + ' views</span></div>' +
+          '<div class="qact"><label for="rr' + q.id + '" class="sr-only">Reason if rejecting</label><select id="rr' + q.id + '"><option value="">Reject reason…</option><option' + (q.ad ? '' : ' selected') + '>Missing #ad or paid-partnership label</option><option>Brand clip reposted with no spin</option><option>Doesn\'t follow the brief</option><option>Private or deleted post</option><option>Other</option></select>' +
+          '<button type="button" class="btn btn-sm" data-approve="' + q.id + '"' + (q.ad ? '' : ' disabled title="Missing #ad label"') + '>Approve $1</button><button type="button" class="btn btn-danger btn-sm" data-reject="' + q.id + '">Reject</button></div><div class="err" id="re' + q.id + '" hidden></div></article>';
+      }).join('');
+    }
+    function renderTxns() {
+      $('txns').innerHTML = txns.length ? txns.map(function (t) { return '<tr><td>' + t.d + '</td><td>' + esc(t.t) + '</td><td class="r" style="color:' + (t.c > 0 ? 'var(--accent)' : 'var(--text)') + '">' + (t.c > 0 ? '+' : '') + usd(t.c) + '</td></tr>'; }).join('') :
+        '<tr><td colspan="3" class="muted" style="text-align:center">No activity yet</td></tr>';
+      $('refundBtn').disabled = wallet <= 0;
+      $('refundBtn').textContent = wallet > 0 ? 'Refund ' + usd(wallet) + ' to original payment method (demo)' : 'Nothing to refund';
+    }
+
+    // ---- Review actions ----
+    function approve(id, quiet) {
+      var q = queue.filter(function (x) { return x.id === id; })[0]; if (!q || !q.ad) return false;
+      var c = campById(q.camp);
+      queue = queue.filter(function (x) { return x.id !== id; });
+      c.approved++; c.views += q.views; daily[6]++;
+      if (c.approved >= c.posts && (c.status === 'Live' || c.status === 'Paused')) c.status = 'Done';
+      if (!quiet) { render(); toast('Approved · $1.00 charged · poster earns $0.15'); }
+      return true;
+    }
+    function reject(id) {
+      var q = queue.filter(function (x) { return x.id === id; })[0]; if (!q) return;
+      var reason = $('rr' + id).value;
+      if (!reason) { var e = $('re' + id); e.textContent = 'Pick a reason so the poster can fix it.'; e.hidden = false; $('rr' + id).focus(); return; }
+      var c = campById(q.camp);
+      queue = queue.filter(function (x) { return x.id !== id; });
+      if (c.status === 'Ended') { c.posts--; c.refunded += PRICE; wallet += PRICE; txns.unshift({ d: 'Today', t: 'Refund: rejected post, ' + c.name, c: PRICE }); }
+      render(); toast('Rejected · not charged · creator sees: ' + reason);
+      var next = document.querySelector('[data-approve],[data-reject]'); if (next) next.focus(); else $('approveAll').focus();
+    }
+
+    // ---- Views / tabs ----
+    var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tabs [role=tab]'));
+    function selectTab(name, focus) {
+      tabBtns.forEach(function (b) {
+        var on = b.dataset.tab === name;
+        b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+        $(b.getAttribute('aria-controls')).classList.toggle('hidden', !on);
+        if (on && focus) b.focus();
+        if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    }
+    tabBtns.forEach(function (btn, i) {
+      btn.addEventListener('click', function () { selectTab(btn.dataset.tab, false); });
+      btn.addEventListener('keydown', function (e) {
+        var n = tabBtns.length, j = -1;
+        if (e.key === 'ArrowRight') j = (i + 1) % n; else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+        else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = n - 1;
+        if (j > -1) { e.preventDefault(); selectTab(tabBtns[j].dataset.tab, true); }
+      });
+    });
+    function setView(v, tab) {
+      var dash = v === 'dashboard';
+      $('landing').classList.toggle('hidden', dash); $('dashboard').classList.toggle('hidden', !dash);
+      document.querySelectorAll('nav button').forEach(function (b) { var on = b.dataset.view === v; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      if (dash && tab) selectTab(tab, false);
+      window.scrollTo(0, 0);
+      history.replaceState(null, '', location.pathname + location.search + (dash ? '#dashboard' : ''));
+    }
+    document.querySelectorAll('nav button').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
+    document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { setView('dashboard', b.dataset.go); }); });
+
+    // ---- Delegated clicks ----
+    document.addEventListener('click', function (e) {
+      var l = e.target.closest('[data-link]'); if (l) { e.preventDefault(); toast('Opening poster posts is mocked in this prototype'); return; }
+      var t = e.target.closest('button'); if (!t) return;
+      var id = +(t.dataset.pause || t.dataset.resume || t.dataset.end || t.dataset.sim || t.dataset.approve || t.dataset.reject || 0);
+      if (t.dataset.jump) { selectTab(t.dataset.jump, true); return; }
+      if (t.dataset.pause) { campById(id).status = 'Paused'; render(); toast('Paused. No new posts will come in.'); focusAct('resume', id); return; }
+      if (t.dataset.resume) { campById(id).status = 'Live'; render(); toast('Resumed'); focusAct('pause', id); return; }
+      if (t.dataset.end) {
+        var c = campById(id), left = Math.max(open(c), 0), amt = left * PRICE;
+        if (!confirm('End "' + c.name + '"? ' + usd(amt) + ' of unused budget goes back to your wallet. Posts already submitted can still be reviewed.')) return;
+        c.posts -= left; c.status = 'Ended'; c.refunded += amt; wallet += amt;
+        txns.unshift({ d: 'Today', t: 'Refund: unused budget, ' + c.name, c: amt });
+        render(); toast('Ended · ' + usd(amt) + ' back in your wallet'); $('cn' + id).setAttribute('tabindex', '-1'); $('cn' + id).focus(); return;
+      }
+      if (t.dataset.sim) { var c2 = campById(id), n = Math.min(5, open(c2)); addSubs(c2, n); render(); toast(n + ' new posts waiting for review (sample)'); return; }
+      if (t.dataset.approve) { approve(id); var nx = document.querySelector('[data-approve]:not([disabled]),[data-reject]'); if (nx) nx.focus(); return; }
+      if (t.dataset.reject) { reject(id); return; }
+      if (t.dataset.n) { $('cPosts').value = t.dataset.n; summary(); return; }
+      if (t.dataset.rm) { files.splice(+t.dataset.rm, 1); renderFiles(); $('drop').focus(); return; }
+    });
+    function focusAct(kind, id) { var b = document.querySelector('[data-' + kind + '="' + id + '"]'); if (b) b.focus(); }
+    $('approveAll').addEventListener('click', function () {
+      var ids = queue.filter(function (q) { return q.ad; }).map(function (q) { return q.id; }), n = 0;
+      ids.forEach(function (i) { if (approve(i, true)) n++; });
+      render(); toast(n + ' approved · ' + usd(n * PRICE) + ' charged' + (queue.length ? ' · ' + queue.length + ' still need a look' : ''));
+    });
+
+    // ---- Upload area ----
+    var files = [];
+    function renderFiles() {
+      $('fileList').innerHTML = files.map(function (f, i) { return '<li><span>' + (f.type.indexOf('video') === 0 ? '🎬 ' : '🖼️ ') + esc(f.name) + ' <span class="muted small">' + (f.size / 1048576).toFixed(1) + ' MB</span></span><button type="button" class="btn btn-outline btn-sm" data-rm="' + i + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></li>'; }).join('');
+    }
+    function addFiles(list) {
+      var errs = [];
+      Array.prototype.forEach.call(list, function (f) {
+        if (!/^(video|image)\//.test(f.type)) errs.push(f.name + ' isn\'t a video or image');
+        else if (f.size > MAX_MB * 1048576) errs.push(f.name + ' is over ' + MAX_MB + ' MB');
+        else if (files.length >= MAX_FILES) errs.push('Up to ' + MAX_FILES + ' files');
+        else files.push({ name: f.name, size: f.size, type: f.type });
+      });
+      var e = $('eFile'); e.textContent = errs.join(' · '); e.hidden = !errs.length;
+      renderFiles();
+    }
+    $('drop').addEventListener('click', function () { $('cFile').click(); });
+    $('drop').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('cFile').click(); } });
+    $('drop').addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('over'); });
+    $('drop').addEventListener('dragleave', function () { this.classList.remove('over'); });
+    $('drop').addEventListener('drop', function (e) { e.preventDefault(); this.classList.remove('over'); addFiles(e.dataTransfer.files); });
+    $('cFile').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
+
+    // ---- Builder ----
+    function posts() { var v = parseInt($('cPosts').value, 10); return isNaN(v) ? 0 : v; }
+    function summary() {
+      var n = posts(), ok = n >= MIN_POSTS && n <= MAX_POSTS, m = ok ? n : 0;
+      $('sPosts').textContent = usd(m * PRICE); $('sPosters').textContent = usd(m * PAY);
+      $('sPostly').textContent = usd(m * (PRICE - PAY)); $('sBudget').textContent = usd(m * PRICE);
+      $('sPrice').textContent = usd(PRICE) + ' · ' + num(m) + ' posts';
+    }
+    $('cPosts').addEventListener('input', summary);
+    $('cBrief').addEventListener('input', function () { $('briefCount').textContent = this.value.length; });
+    function showErr(id, msg) { var e = $(id); e.textContent = msg || ''; e.hidden = !msg; return !!msg; }
+    $('form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var plats = Array.prototype.map.call(document.querySelectorAll('input[name=plat]:checked'), function (i) { return i.value; });
+      var n = posts(), tag = $('cTag').value.trim();
+      var bad = [
+        ['cName', showErr('eName', $('cName').value.trim() ? '' : 'Give your campaign a name.')],
+        ['cBrief', showErr('eContent', $('cBrief').value.trim().length >= 20 ? '' : 'Write a short brief (at least 20 characters) so creators know what to show.')],
+        ['cTag', showErr('eTag', !tag || /^@[A-Za-z0-9._]{1,30}$/.test(tag) ? '' : 'Use a handle like @yourbrand (letters, numbers, dots, underscores).')],
+        ['plats', showErr('ePlat', plats.length ? '' : 'Pick at least one platform.')],
+        ['cPosts', showErr('ePosts', (n >= MIN_POSTS && n <= MAX_POSTS) ? '' : 'Enter between 100 and 10,000 posts (minimum campaign is $100).')],
+        ['cRights', showErr('eRights', $('cRights').checked ? '' : 'Please confirm you have rights to this content.')],
+        ['cAd', showErr('eAd', $('cAd').checked ? '' : 'Please confirm. Every Postly post is labeled #ad.')]
+      ].filter(function (x) { return x[1]; });
+      showErr('eFund', '');
+      if (bad.length) { var f = $(bad[0][0]); (f.tagName === 'DIV' ? f.querySelector('input') : f).focus(); return; }
+      var cost = n * PRICE;
+      if (cost > wallet) { showErr('eFund', 'Budget ' + usd(cost) + ' is more than your wallet ' + usd(wallet) + '. Top up in Billing first.'); $('launchBtn').focus(); return; }
+      var btn = $('launchBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span> Launching…';
+      setTimeout(function () {
+        wallet -= cost;
+        var name = $('cName').value.trim();
+        camps.unshift({ id: nextId++, name: name, posts: n, approved: 0, views: 0, plats: plats, status: 'Live', refunded: 0 });
+        txns.unshift({ d: 'Today', t: 'Reserved: ' + name, c: -cost });
+        $('form').reset(); files = []; renderFiles(); $('briefCount').textContent = '0'; summary();
+        btn.disabled = false; btn.textContent = 'Launch campaign (demo)';
+        render(); selectTab('camps', true); window.scrollTo(0, 0);
+        toast('Campaign launched (demo) · ' + usd(cost) + ' reserved');
+      }, 600);
+    });
+
+    // ---- Billing ----
+    function amt() { return +document.querySelector('input[name=amt]:checked').value; }
+    function pm() { return document.querySelector('input[name=pm]:checked').value; }
+    var pendAch = 0;
+    function fees(a) { return { card: Math.round(a * 0.029 + 30), ach: Math.min(Math.round(a * 0.008), 500) }; }
+    function topLabel() {
+      var a = amt(), f = fees(a);
+      $('topBtn').textContent = 'Top up ' + usd(a) + (pm() === 'ach' ? ' by bank transfer' : ' by card') + ' (demo)';
+      $('feeLine').textContent = 'Processing fee on ' + usd(a) + ': card ' + usd(f.card) + ' \u00b7 bank transfer ' + usd(f.ach) + ' (0.8%, capped at $5). Postly pays it either way and your price stays $1.00 a post. Bank transfers usually take a few business days to clear, and your wallet is credited then.';
+    }
+    function renderAch() {
+      $('achPend').hidden = !pendAch;
+      if (pendAch) $('achPendTxt').textContent = usd(pendAch) + ' is on its way. Your wallet is credited when it clears.';
+    }
+    document.querySelectorAll('input[name=pm]').forEach(function (r) { r.addEventListener('change', topLabel); });
+    document.querySelectorAll('input[name=amt]').forEach(function (r) { r.addEventListener('change', topLabel); });
+    $('topBtn').addEventListener('click', function () {
+      var b = this, a = amt(); if (a < MIN_TOPUP) return;
+      b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span> Adding…';
+      setTimeout(function () {
+        if (pm() === 'ach') { pendAch += a; txns.unshift({ d: 'Today', t: 'Bank transfer started, clears in a few days (demo)', c: a }); renderAch(); render(); toast(usd(a) + ' bank transfer started (demo, nothing moved)'); }
+        else { wallet += a; txns.unshift({ d: 'Today', t: 'Top up by card (demo)', c: a }); render(); toast(usd(a) + ' added (demo, no charge)'); }
+        b.disabled = false; topLabel();
+      }, 700);
+    });
+    $('achClear').addEventListener('click', function () {
+      if (!pendAch) return; wallet += pendAch; txns.unshift({ d: 'Today', t: 'Bank transfer cleared (demo)', c: 0 }); toast(usd(pendAch) + ' added to your wallet (demo)'); pendAch = 0; renderAch(); render();
+    });
+    $('refundBtn').addEventListener('click', function () {
+      if (wallet <= 0) return; var a = wallet;
+      if (!confirm('Refund ' + usd(a) + ' to the card or bank account you paid with? (demo, nothing is charged or sent)')) return;
+      wallet = 0; txns.unshift({ d: 'Today', t: 'Refund to original payment method (demo)', c: -a }); render(); toast(usd(a) + ' refund requested (demo)');
+    });
+
+    topLabel(); renderAch(); render(); summary();
+    if (location.hash === '#dashboard') setView('dashboard');
+    window.addEventListener('hashchange', function () { setView(location.hash === '#dashboard' ? 'dashboard' : 'landing'); });
+  })();
+  </script>
+</body>
+</html>
